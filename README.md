@@ -300,7 +300,9 @@ src/
 │   └── EWalletPayment.java
 │
 ├── reward/
-│   └── Rewardable.java
+│   ├── Rewardable.java
+│   ├── CustomerReward.java
+│   └── SupplierBenefitPolicy.java
 │
 ├── manager/
 │   ├── Manager.java
