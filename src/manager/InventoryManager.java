@@ -34,6 +34,8 @@ public class InventoryManager {
             throw new IllegalArgumentException("Khối lượng tồn sau khi nhập vượt giới hạn số.");
         }
 
+        // Cập nhật tồn trước khi phát cảnh báo để listener nhìn thấy số lượng mới nhất.
+        this.khoiLuong = newTotal;
         if (newTotal > this.sucChuaToiDa) {
             String alert = String.format(
                     "CẢNH BÁO: Mặt hàng [%s] vượt sức chứa bãi! (Tồn sau nhập: %.2f kg / Tối đa: %.2f kg)",
@@ -44,7 +46,6 @@ public class InventoryManager {
                 System.out.println("[WARNING] " + alert);
             }
         }
-        this.khoiLuong = newTotal;
     }
 
     public void addStock(double weight) {
