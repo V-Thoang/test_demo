@@ -132,8 +132,8 @@ public class Main {
         // ==========================================
         System.out.println("\n========== KIỂM THỬ HÓA ĐƠN (INVOICE) ==========");
 
-        ScrapItem sat = new MetalScrap("M01", "Sắt vụn", 10000, 25.0, MetalType.KIM_LOAI_DEN);
-        ScrapItem nhom = new MetalScrap("M02", "Nhôm", 20000, 5.0, MetalType.KIM_LOAI_MAU);
+        ScrapItem sat = new MetalScrap("M01", "Sắt vụn", 10000, 0.0, MetalType.KIM_LOAI_DEN);
+        ScrapItem nhom = new MetalScrap("M02", "Nhôm", 20000, 0.0, MetalType.KIM_LOAI_MAU);
 
         Cart cart = new Cart();
         cart.addItem(sat, 25.0);
