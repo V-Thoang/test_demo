@@ -1,69 +1,153 @@
 package model;
-import enums.*;
 
+import enums.OrderStatus;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * Lớp đại diện cho Phiếu thu mua phế liệu chính thức.
- * Lưu trữ thông tin toàn bộ giao dịch: khách hàng bán, danh sách chi tiết hàng (PurchaseOrderItem),
- * tổng tiền phải thanh toán, trạng thái phiếu (OrderStatus) và thời gian lập phiếu.
+ * Phiếu thu mua chính thức.
+ * Giữ constructor cũ nhận tên khách để tương thích với Main hiện tại; có thêm constructor
+ * nhận Customer để các luồng có hồ sơ khách dùng được đối tượng khách hàng thay vì chỉ tên.
  */
-
 public class PurchaseOrder {
-    private String orderId;
-    private String customer;
-    private List<PurchaseOrderItem> order = new ArrayList<>();
-    private OrderStatus status= OrderStatus.PENDING;
+    private final String orderId;
+    private final Customer customer;
+    private final String guestCustomerName;
+    private final List<PurchaseOrderItem> order = new ArrayList<>();
+    private OrderStatus status = OrderStatus.PROCESSING;
 
+    /** Constructor tương thích với code cũ: tên khách được ghi nhận dạng khách vãng lai. */
+    public PurchaseOrder(String orderId, String customerName, Cart cart) {
+        this(orderId, null, normalizeGuestName(customerName), cart);
+    }
+
+    /** Constructor cho giao dịch có hồ sơ Customer. */
+    public PurchaseOrder(String orderId, Customer customer, Cart cart) {
+        this(orderId, requireCustomer(customer), null, cart);
+    }
+
+    private PurchaseOrder(String orderId, Customer customer, String guestCustomerName, Cart cart) {
+        if (orderId == null || orderId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã phiếu thu mua không được để trống.");
+        }
+        if (cart == null) {
+            throw new IllegalArgumentException("Giỏ hàng không được null.");
+        }
+        this.orderId = orderId.trim();
+        this.customer = customer;
+        this.guestCustomerName = guestCustomerName;
+        for (CartItem line : cart.getCart()) {
+            addItem(line);
+        }
+    }
+
+    private static Customer requireCustomer(Customer customer) {
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer không được null.");
+        }
+        return customer;
+    }
+
+    private static String normalizeGuestName(String customerName) {
+        return customerName == null || customerName.trim().isEmpty()
+                ? "Khách vãng lai" : customerName.trim();
+    }
+
+    private void ensureEditable() {
+        if (status == OrderStatus.COMPLETED || status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Không thể sửa phiếu đã hoàn tất hoặc đã hủy.");
+        }
+    }
+
+    /** Thêm theo giá và khối lượng hiện tại của ScrapItem (tương thích với code cũ). */
     public void addItem(ScrapItem item) {
+        ensureEditable();
         order.add(new PurchaseOrderItem(item));
     }
 
+    /** Sao chép đúng giá và khối lượng đã được chốt trong CartItem. */
+    public void addItem(CartItem item) {
+        ensureEditable();
+        if (item == null) {
+            throw new IllegalArgumentException("Dòng giỏ hàng không được null.");
+        }
+        order.add(new PurchaseOrderItem(
+                item.getItem(), item.getPricePerKgNow(), item.getWeightKg()));
+    }
+
     public void removeItem(String id) {
-        order.removeIf(OrderItem -> OrderItem.getItem().getId().equals(id));
-    }
-
-    public PurchaseOrder(String orderId, String customer, Cart cart) {
-        this.orderId = orderId;
-        this.customer = customer;
-        this.status = OrderStatus.PROCESSING;
-
-        for (CartItem x: cart.getCart()){
-            ScrapItem i = x.getItem();
-            this.addItem(i);
+        ensureEditable();
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã mặt hàng cần xóa không được để trống.");
         }
+        order.removeIf(line -> line.getItem().getId().equals(id));
     }
 
-    public double calTotal(){
-        double tong=0;
-        for (PurchaseOrderItem x: order){
-            tong+=x.calPrice();
+    public double calTotal() {
+        double total = 0;
+        for (PurchaseOrderItem line : order) {
+            total += line.calPrice();
         }
-        return tong;
+        return total;
     }
 
-    public String getCustomer() {
-        return this.customer;
+    public String getOrderId() { return orderId; }
+
+    /** Trả về tên khách để giữ tương thích với Invoice và Main hiện tại. */
+    public String getCustomer() { return getCustomerName(); }
+
+    public String getCustomerName() {
+        if (customer != null) {
+            return customer.getName();
+        }
+        return guestCustomerName == null ? "Khách vãng lai" : guestCustomerName;
     }
+
+    public Customer getCustomerEntity() { return customer; }
+    public OrderStatus getStatus() { return status; }
+
+    /** Danh sách trả về chỉ đọc, tránh sửa phiếu mà bỏ qua kiểm soát trạng thái. */
     public List<PurchaseOrderItem> getItems() {
-        return this.order;
+        return Collections.unmodifiableList(new ArrayList<>(order));
     }
 
-    public void showOrder(){
-        System.out.println("====== Hóa đơn của bạn là ======");
-        if (order.isEmpty()){
-            System.out.println("Hóa đơn không có gì");
+    public void complete() {
+        if (status == OrderStatus.COMPLETED) {
+            throw new IllegalStateException("Phiếu này đã được hoàn tất trước đó.");
         }
-        else{
-            System.out.println("Mã ID: " + orderId);
-            System.out.println("Tên khách hàng : " + customer);
-            System.out.println("Trạng thái : " + status);
-            for (PurchaseOrderItem x: order){
-                System.out.println(x.getItem().getName()+ " "+x.getItem().getWeight()+" thành tiền: "+x.calPrice());
-            }
-            System.out.println("------------------------------------------------------------------");
-            System.out.println("TỔNG TIỀN: " + calTotal() + " VNĐ");
+        if (status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Không thể hoàn tất phiếu đã hủy.");
         }
+        if (order.isEmpty()) {
+            throw new IllegalStateException("Không thể hoàn tất phiếu không có mặt hàng.");
+        }
+        status = OrderStatus.COMPLETED;
+    }
+
+    public void cancel() {
+        if (status == OrderStatus.COMPLETED) {
+            throw new IllegalStateException("Không thể hủy phiếu đã hoàn tất thanh toán.");
+        }
+        status = OrderStatus.CANCELLED;
+    }
+
+    public void showOrder() {
+        System.out.println("====== PHIẾU THU MUA ======");
+        System.out.println("Mã phiếu: " + orderId);
+        System.out.println("Tên khách hàng: " + getCustomerName());
+        System.out.println("Trạng thái: " + status);
+        if (order.isEmpty()) {
+            System.out.println("Phiếu chưa có mặt hàng.");
+            return;
+        }
+        for (PurchaseOrderItem line : order) {
+            System.out.println(line.getItem().getName()
+                    + " | " + line.getWeightKg() + " kg"
+                    + " x " + line.getPricePerKgNow() + " VNĐ/kg"
+                    + " = " + line.calPrice() + " VNĐ");
+        }
+        System.out.println("------------------------------------------------------------------");
+        System.out.println("TỔNG TIỀN: " + calTotal() + " VNĐ");
     }
 }
