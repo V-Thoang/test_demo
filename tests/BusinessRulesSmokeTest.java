@@ -14,6 +14,7 @@ import model.ScrapItem;
 import payment.CashPayment;
 import payment.Payment;
 import reward.CustomerReward;
+import reward.SupplierBenefitPolicy;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -31,6 +32,7 @@ public final class BusinessRulesSmokeTest {
         testCartAndOrderSnapshot();
         testPaymentLifecycle();
         testCustomerAndRewardValidation();
+        testSupplierBenefitPriorityAndSnapshot();
         testInventoryDoesNotGoNegative();
         testEventSubscription();
         System.out.println("PASS: tất cả kiểm thử nghiệp vụ đều thành công.");
@@ -79,6 +81,53 @@ public final class BusinessRulesSmokeTest {
                 "Không chấp nhận điểm thưởng âm");
         expectThrows(IllegalArgumentException.class, () -> new CustomerReward(1.5),
                 "Tỷ lệ thưởng không được vượt quá 100%");
+    }
+
+    private static void testSupplierBenefitPriorityAndSnapshot() {
+        Customer vip = new Customer("C-VIP", "Nhà cung cấp VIP", "", "", CustomerType.VIP);
+        ScrapItem scrap = new MetalScrap("T-BENEFIT", "Sắt", 10_000, 0.0,
+                MetalType.KIM_LOAI_DEN);
+        Cart cart = new Cart();
+        cart.addItem(scrap, 2.0);
+
+        SupplierBenefitPolicy policy = new SupplierBenefitPolicy();
+        policy.setTypePercentagePolicy(CustomerType.VIP, "Ưu đãi nhóm VIP", 0.03);
+        policy.setTypePerKilogramPolicy(CustomerType.AGENCY, "Thưởng đại lý theo kg", 500.0);
+        policy.setCustomerPercentagePolicy("C-VIP", "Ưu đãi riêng C-VIP", 0.05);
+
+        PurchaseOrder order = PurchaseOrder.forCustomer("PO-BENEFIT", vip, cart);
+        order.applySupplierBenefit(policy);
+        assertEquals(20_000.0, order.calTotal(), "Tiền phế liệu trước ưu đãi");
+        assertEquals(1_000.0, order.getSupplierBenefitAmount(),
+                "Ưu đãi riêng 5% phải ưu tiên hơn ưu đãi nhóm VIP 3%");
+        assertEquals(21_000.0, order.getPayableTotal(), "Tổng tiền sau ưu đãi");
+        assertEquals("Ưu đãi riêng C-VIP", order.getSupplierBenefitName(),
+                "Tên chính sách riêng được ghi nhận");
+        if (!order.getSupplierBenefitSource().contains("C-VIP")) {
+            throw new AssertionError("Nguồn ưu đãi phải xác nhận chính sách theo mã khách hàng.");
+        }
+
+        // Đổi cấu hình sau khi áp dụng không được thay đổi ưu đãi đã chốt trên phiếu.
+        policy.setCustomerPercentagePolicy("C-VIP", "Ưu đãi mới", 0.10);
+        assertEquals(1_000.0, order.getSupplierBenefitAmount(),
+                "Ưu đãi của phiếu phải được chụp tại thời điểm áp dụng");
+
+        // Khi sửa dòng phiếu, kết quả ưu đãi phải bị xóa để không giữ số tiền cũ.
+        order.addItem(new MetalScrap("T-BENEFIT-2", "Nhôm", 20_000, 0.0,
+                MetalType.KIM_LOAI_MAU), 2_000.0, 1.0);
+        assertEquals(0.0, order.getSupplierBenefitAmount(),
+                "Thay đổi phiếu phải xóa kết quả ưu đãi cũ");
+        assertEquals(false, order.isSupplierBenefitApplied(),
+                "Sau khi sửa phiếu, ưu đãi phải được tính lại");
+        order.applySupplierBenefit(policy);
+        assertEquals(4_000.0, order.getSupplierBenefitAmount(),
+                "Ưu đãi riêng 10% phải được tính lại trên tổng mới");
+
+        Customer agency = new Customer("C-AGENCY", "Đại lý", "", "", CustomerType.AGENCY);
+        SupplierBenefitPolicy.BenefitResult agencyResult =
+                policy.evaluate(agency, 3.0, 30_000.0);
+        assertEquals(1_500.0, agencyResult.getBonusAmount(),
+                "Ưu đãi đại lý phải tính theo khối lượng");
     }
 
     private static void testInventoryDoesNotGoNegative() {
