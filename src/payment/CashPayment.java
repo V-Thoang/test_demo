@@ -27,15 +27,17 @@ public class CashPayment implements Payment {
     @Override
     public void pay(double soTien) {
         Payment.validateAmount(soTien);
-        System.out.println("[Thanh toán tiền mặt] " + soTien
-                + " VNĐ cho khách hàng: " + tenKhachHang
-                + " | Mã giao dịch: " + payId);
+        System.out.println("[Thanh toan tien mat] cho khach hang:"
+                + soTien + " " + tenKhachHang + " " + payId + employeeInfo());
     }
 
     @Override
     public String getPayment() {
-        String employeeInfo = employee == null ? "" : "\n" + employee.getThongTin();
-        return "Tên khách hàng: " + tenKhachHang
-                + " | Mã giao dịch: " + payId + employeeInfo;
+        return " Ten khach hang: " + tenKhachHang
+                + " Ma giao dich: " + payId + employeeInfo();
+    }
+
+    private String employeeInfo() {
+        return employee == null ? "" : " nv: " + employee.getThongTin();
     }
 }
