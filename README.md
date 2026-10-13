@@ -319,3 +319,47 @@ src/
 │
 └── Main.java
 ```
+
+---
+
+## Ưu đãi riêng cho nhà cung cấp và nội dung phiếu thu mua
+
+Phần này dùng để phân biệt nhà cung cấp theo `CustomerType` và áp dụng ưu đãi riêng theo mã `Customer.customerId`.
+
+### Quy tắc áp dụng
+
+1. Nếu nhà cung cấp có chính sách riêng theo `customerId`, chính sách cá nhân được ưu tiên.
+2. Nếu không có chính sách cá nhân, hệ thống tìm chính sách mặc định theo `CustomerType` (`REGULAR`, `VIP`, `AGENCY`).
+3. Nếu không cấu hình được chính sách phù hợp hoặc là khách vãng lai, hệ thống không tự ý cộng thưởng.
+4. Có thể cấu hình thưởng theo tỷ lệ tổng tiền phế liệu hoặc theo khối lượng (VNĐ/kg).
+5. Khi áp dụng vào `PurchaseOrder`, hệ thống chụp lại tên/nguồn/cách tính/số tiền ưu đãi. Nếu sửa chi tiết phiếu sau đó, kết quả ưu đãi cũ bị xóa và phải tính lại.
+6. `Invoice` in riêng tổng tiền phế liệu, chính sách ưu đãi, nguồn áp dụng, cách tính, tiền thưởng và tổng chi trả cuối cùng.
+
+### Cấu hình mẫu trong `Main.java`
+
+> Các con số bên dưới chỉ dùng để minh họa cách hoạt động, không phải mức ưu đãi chính thức của cửa hàng. Cần thay bằng chính sách được thống nhất trong yêu cầu dự án.
+
+```java
+SupplierBenefitPolicy supplierBenefits = new SupplierBenefitPolicy();
+
+supplierBenefits.setTypePercentagePolicy(
+        CustomerType.REGULAR, "Chính sách nhà cung cấp thường", 0.0);
+supplierBenefits.setTypePercentagePolicy(
+        CustomerType.VIP, "Thưởng nhà cung cấp VIP", 0.03);
+supplierBenefits.setTypePerKilogramPolicy(
+        CustomerType.AGENCY, "Thưởng đại lý theo khối lượng", 500.0);
+
+// Chính sách riêng theo mã nhà cung cấp ưu tiên hơn chính sách theo nhóm.
+supplierBenefits.setCustomerPercentagePolicy(
+        "C001", "Ưu đãi riêng nhà cung cấp C001", 0.05);
+
+PurchaseOrder order = PurchaseOrder.forCustomer("PL001", customer, cart);
+order.applySupplierBenefit(supplierBenefits);
+```
+
+Tổng chi trả được tính theo công thức:
+
+`Tổng chi trả = Tổng tiền phế liệu + Tiền ưu đãi/thưởng`
+
+Lưu ý: đây là chính sách **thưởng cộng thêm** cho người bán phế liệu, không phải giảm giá bán hàng. Các cấu hình hiện lưu trong bộ nhớ của chương trình; dự án chưa lưu các chính sách này vào cơ sở dữ liệu.
+
