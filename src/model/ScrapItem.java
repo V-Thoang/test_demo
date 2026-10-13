@@ -1,10 +1,11 @@
 package model;
 
 /**
- * Lớp trừu tượng đại diện cho một mặt hàng phế liệu trong danh mục.
- * pricePerKg là đơn giá hiện tại; weight là khối lượng đang được đối tượng quản lý.
- * Khi đưa mặt hàng vào giỏ/phiếu, giá và khối lượng phải được chụp lại ở dòng chi tiết,
- * không được tính lại từ đối tượng danh mục đã có thể thay đổi.
+ * Lớp trừu tượng đại diện cho một loại/mặt hàng phế liệu trong danh mục.
+ * pricePerKg là đơn giá hiện tại. weight được giữ để tương thích với các lời gọi cũ
+ * dùng trực tiếp khối lượng trên ScrapItem; trong nghiệp vụ mới, số kg của từng giao dịch
+ * phải truyền rõ qua Cart.addItem(item, weightKg) và được lưu riêng ở CartItem/PurchaseOrderItem.
+ * Tồn kho cửa hàng hiện được theo dõi riêng bởi InventoryManager.
  */
 public abstract class ScrapItem {
     private final String id;
