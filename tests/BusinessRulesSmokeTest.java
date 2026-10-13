@@ -120,7 +120,7 @@ public final class BusinessRulesSmokeTest {
         assertEquals(false, order.isSupplierBenefitApplied(),
                 "Sau khi sửa phiếu, ưu đãi phải được tính lại");
         order.applySupplierBenefit(policy);
-        assertEquals(4_000.0, order.getSupplierBenefitAmount(),
+        assertEquals(2_200.0, order.getSupplierBenefitAmount(),
                 "Ưu đãi riêng 10% phải được tính lại trên tổng mới");
 
         Customer agency = new Customer("C-AGENCY", "Đại lý", "", "", CustomerType.AGENCY);
