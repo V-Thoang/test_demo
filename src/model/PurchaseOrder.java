@@ -22,9 +22,9 @@ public class PurchaseOrder {
         this(orderId, null, normalizeGuestName(customerName), cart);
     }
 
-    /** Constructor cho giao dịch có hồ sơ Customer. */
-    public PurchaseOrder(String orderId, Customer customer, Cart cart) {
-        this(orderId, requireCustomer(customer), null, cart);
+    /** Tạo phiếu cho khách có hồ sơ mà không làm mơ hồ constructor cũ khi customerName là null. */
+    public static PurchaseOrder forCustomer(String orderId, Customer customer, Cart cart) {
+        return new PurchaseOrder(orderId, requireCustomer(customer), null, cart);
     }
 
     private PurchaseOrder(String orderId, Customer customer, String guestCustomerName, Cart cart) {
