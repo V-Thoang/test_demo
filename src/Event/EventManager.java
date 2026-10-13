@@ -1,32 +1,40 @@
 package event;
+
 import java.util.ArrayList;
 import java.util.List;
 
-
 /**
- * Lớp quản lý và điều hướng sự kiện tập trung (Publisher / Subject).
- * Nắm giữ danh sách các bộ lắng nghe (EventListener), cung cấp các chức năng:
- * - Đăng ký lắng nghe sự kiện (subscribe)
- * - Hủy đăng ký lắng nghe (unsubscribe)
- * - Phát thông báo sự kiện (notify/publish) đến tất cả Listener đang lắng nghe khi có thay đổi
+ * Quản lý đăng ký và phát sự kiện theo mô hình Observer.
+ * publish() duyệt bản sao danh sách để listener có thể đăng ký/hủy trong lúc nhận sự kiện
+ * mà không gây ConcurrentModificationException.
  */
-
 public class EventManager {
-    private List<EventListener> listeners = new ArrayList<>();
+    private final List<EventListener> listeners = new ArrayList<>();
 
-    // Hàm subscribe() dùng để đăng ký nhận thông báo
-    public void subscribe(EventListener listener) {
-        listeners.add(listener);
+    public synchronized void subscribe(EventListener listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("EventListener không được null.");
+        }
+        if (!listeners.contains(listener)) {
+            listeners.add(listener);
+        }
     }
 
-    // Hàm unsubscribe() dùng để hủy đăng ký
-    public void unsubscribe(EventListener listener) {
-        listeners.remove(listener);
+    public synchronized void unsubscribe(EventListener listener) {
+        if (listener != null) {
+            listeners.remove(listener);
+        }
     }
 
-    // Hàm publish() dùng để phát sự kiện cho các listener
     public void publish(ShopEvent event) {
-        for (EventListener listener : listeners) {
+        if (event == null) {
+            throw new IllegalArgumentException("Sự kiện không được null.");
+        }
+        List<EventListener> snapshot;
+        synchronized (this) {
+            snapshot = new ArrayList<>(listeners);
+        }
+        for (EventListener listener : snapshot) {
             listener.onEvent(event);
         }
     }
