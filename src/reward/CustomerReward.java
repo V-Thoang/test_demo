@@ -1,21 +1,27 @@
 package reward;
 
 /**
- * Lớp triển khai chính sách tính thưởng / chiết khấu thực tế cho khách hàng (Customer Reward Module).
- * Triển khai interface Rewardable để tính toán tiền thưởng dựa trên tỷ lệ phần trăm (rewardRate)
- * hoặc các ưu đãi dành cho khách hàng bán phế liệu.
+ * Chính sách thưởng theo tỷ lệ phần trăm trên giá trị giao dịch.
+ * rewardRate thuộc khoảng [0, 1], ví dụ 0.05 tương ứng 5%.
  */
-
 public class CustomerReward implements Rewardable {
-    private double rewardRate; // Tỷ lệ thưởng (ví dụ: 0.02 = 2%)
+    private final double rewardRate;
 
     public CustomerReward(double rewardRate) {
+        if (!Double.isFinite(rewardRate) || rewardRate < 0 || rewardRate > 1) {
+            throw new IllegalArgumentException("Tỷ lệ thưởng phải nằm trong khoảng từ 0 đến 1.");
+        }
         this.rewardRate = rewardRate;
     }
 
     @Override
     public double calculateReward(double weight, double basePrice) {
-        if (basePrice <= 0) return 0;
+        if (!Double.isFinite(weight) || weight < 0) {
+            throw new IllegalArgumentException("Khối lượng tính thưởng phải là số hữu hạn không âm.");
+        }
+        if (!Double.isFinite(basePrice) || basePrice < 0) {
+            throw new IllegalArgumentException("Giá trị giao dịch phải là số hữu hạn không âm.");
+        }
         return basePrice * rewardRate;
     }
 }
