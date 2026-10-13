@@ -6,6 +6,7 @@ import event.EventListener;
 import event.ShopEvent;
 import manager.InventoryManager;
 import model.Cart;
+import model.Employee;
 import model.Customer;
 import model.Invoice;
 import model.MetalScrap;
@@ -32,6 +33,7 @@ public final class BusinessRulesSmokeTest {
         testCartAndOrderSnapshot();
         testPaymentLifecycle();
         testCustomerAndRewardValidation();
+        testEmployeePrintableDetails();
         testSupplierBenefitPriorityAndSnapshot();
         testInventoryDoesNotGoNegative();
         testEventSubscription();
@@ -81,6 +83,19 @@ public final class BusinessRulesSmokeTest {
                 "Không chấp nhận điểm thưởng âm");
         expectThrows(IllegalArgumentException.class, () -> new CustomerReward(1.5),
                 "Tỷ lệ thưởng không được vượt quá 100%");
+    }
+
+    private static void testEmployeePrintableDetails() {
+        Employee employee = new Employee(
+                "id111", "nguyen hoang luan", "0325728429",
+                java.util.List.of("xom 1", "van tuong"));
+
+        assertEquals("id111", employee.getIdNhanVien(), "Mã nhân viên");
+        String details = employee.getThongTin();
+        if (!details.equals("Id: id111 Ten nhan vien: nguyen hoang luan "
+                + "So dien thoai: 0325728429 Dia chi: xom 1; van tuong;")) {
+            throw new AssertionError("Định dạng thông tin nhân viên không đúng: " + details);
+        }
     }
 
     private static void testSupplierBenefitPriorityAndSnapshot() {
