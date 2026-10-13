@@ -1,45 +1,51 @@
 package payment;
+
 import model.Employee;
 
-/**
- * Triển khai phương thức thanh toán qua Ví điện tử (MoMo, ZaloPay, Viettel Money...).
- * - Nghiệp vụ: Hỗ trợ chuyển tiền nhanh qua số điện thoại hoặc mã QR ví điện tử
- *   của khách hàng khi thu gom tại chỗ.
- */
+/** Mô phỏng chi trả qua ví điện tử. */
+public class EWalletPayment implements Payment {
+    private final String viDienTu;
+    private final String soTaiKhoan;
+    private final String payId;
+    private final Employee employee;
+    private final String tenTaiKhoan;
 
-public class EWalletPayment implements Payment{
-    private String viDienTu;
-    private String soTaiKhoan;
-    private String payId;
-    private Employee employee;
-    private String tenTaiKhoan;
-
-    public EWalletPayment(String viDienTu, String soTaiKhoan, String tenTaiKhoan, String payId, Employee employee) {
-        this.viDienTu = viDienTu;
-        this.soTaiKhoan = soTaiKhoan;
-        this.payId = payId;
+    public EWalletPayment(String viDienTu, String soTaiKhoan, String tenTaiKhoan,
+                          String payId, Employee employee) {
+        this.viDienTu = requireText(viDienTu, "Tên ví điện tử");
+        this.soTaiKhoan = requireText(soTaiKhoan, "Số tài khoản/số điện thoại");
+        this.tenTaiKhoan = requireText(tenTaiKhoan, "Tên chủ tài khoản");
+        this.payId = requireText(payId, "Mã giao dịch");
         this.employee = employee;
-        this.tenTaiKhoan = tenTaiKhoan;
     }
+
     public EWalletPayment(String viDienTu, String soTaiKhoan, String tenTaiKhoan, String payId) {
-        this.viDienTu = viDienTu;
-        this.soTaiKhoan = soTaiKhoan;
-        this.payId = payId;
-        this.tenTaiKhoan = tenTaiKhoan;
+        this(viDienTu, soTaiKhoan, tenTaiKhoan, payId, null);
+    }
+
+    private static String requireText(String value, String label) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(label + " không được để trống.");
+        }
+        return value.trim();
     }
 
     @Override
-    public void pay(double So_Tien) {
-        System.out.println("[Thanh toan vi dien tu] cho khach hang:"
-        + So_Tien +" "+ viDienTu +" "+ soTaiKhoan + " "+ tenTaiKhoan + " " + payId);
+    public void pay(double soTien) {
+        Payment.validateAmount(soTien);
+        System.out.println("[Thanh toán ví điện tử] " + soTien
+                + " VNĐ | Ví: " + viDienTu
+                + " | Tài khoản: " + soTaiKhoan
+                + " | Chủ tài khoản: " + tenTaiKhoan
+                + " | Mã giao dịch: " + payId);
     }
+
     @Override
-    public String getPayment(){
-        String thongTinNv="";
-        if (employee!=null)
-        {
-            thongTinNv=employee.getThongTin();
-        }
-        return "Vi dien tu: "+viDienTu+" So tai khoan: "+ soTaiKhoan + " Ma giao dich: " + payId + " Ten tai khoan: "+ tenTaiKhoan +"\n"+ thongTinNv;
+    public String getPayment() {
+        String employeeInfo = employee == null ? "" : "\n" + employee.getThongTin();
+        return "Ví điện tử: " + viDienTu
+                + " | Tài khoản: " + soTaiKhoan
+                + " | Chủ tài khoản: " + tenTaiKhoan
+                + " | Mã giao dịch: " + payId + employeeInfo;
     }
 }
