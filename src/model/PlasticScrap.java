@@ -11,6 +11,7 @@ public class PlasticScrap extends ScrapItem{
 
     public PlasticScrap(String id, String name, double pricePerKg, double weight, PlasticType type) {
         super(id, name, pricePerKg, weight);
+        if (type == null) throw new IllegalArgumentException("Loại nhựa không được null.");
         this.type=type;
     }
 
