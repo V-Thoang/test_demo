@@ -1,34 +1,48 @@
 package model;
-import java.util.List;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Thông tin nhân viên được dùng trong nội dung phương thức thanh toán. */
 public class Employee {
-    private String tenNhanVien;
-    private String sdt;
-    private List<String> diaChi=new ArrayList<>();
+    private final String tenNhanVien;
+    private final String sdt;
+    private final List<String> diaChi;
 
     public Employee(String tenNhanVien, String sdt, List<String> diaChi) {
-        this.tenNhanVien = tenNhanVien;
-        this.diaChi = diaChi;
-        this.sdt = sdt;
-    }
-    // Phương thức lấy thông tin hiển thị cả tên và danh sách địa chỉ
-    public String getThongTin() {
-        String kq = "Ten nhan vien: " + tenNhanVien + " So dien thoai: " + sdt + " Dia chi: ";
-        for (String dc : diaChi) {
-            kq += dc + "; ";
+        if (tenNhanVien == null || tenNhanVien.trim().isEmpty()) {
+            throw new IllegalArgumentException("Tên nhân viên không được để trống.");
         }
-        return kq;
+        this.tenNhanVien = tenNhanVien.trim();
+        this.sdt = sdt == null ? "" : sdt.trim();
+
+        List<String> addressCopy = new ArrayList<>();
+        if (diaChi != null) {
+            for (String address : diaChi) {
+                if (address != null && !address.trim().isEmpty()) {
+                    addressCopy.add(address.trim());
+                }
+            }
+        }
+        this.diaChi = addressCopy;
     }
 
-    //getter
-    public  List<String> getDiaChi() {
-        return diaChi;
+    public String getThongTin() {
+        StringBuilder result = new StringBuilder("Tên nhân viên: ")
+                .append(tenNhanVien)
+                .append(" | Số điện thoại: ")
+                .append(sdt)
+                .append(" | Địa chỉ: ");
+        result.append(diaChi.isEmpty() ? "Chưa cập nhật" : String.join("; ", diaChi));
+        return result.toString();
     }
-    public String  getTenNhanVien() {
-        return tenNhanVien;
+
+    /** Trả về danh sách chỉ đọc để bên ngoài không sửa được dữ liệu bên trong. */
+    public List<String> getDiaChi() {
+        return Collections.unmodifiableList(new ArrayList<>(diaChi));
     }
-    public String getSdt(){
-        return sdt;
-    }
+
+    public String getTenNhanVien() { return tenNhanVien; }
+    public String getSdt() { return sdt; }
 }
