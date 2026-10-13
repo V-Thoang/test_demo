@@ -1,25 +1,28 @@
 package manager;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Lớp quản lý chung / Lớp cơ sở (Base Manager Class).
- * Định nghĩa khung làm việc chung cho các bộ quản lý trong hệ thống:
- * - Cung cấp các thao tác quản lý dữ liệu nền tảng (thêm, sửa, xóa, tìm kiếm).
- * - Đảm bảo tính nhất quán trong cấu trúc điều hành các thực thể của vựa phế liệu.
+ * Bộ quản lý danh sách tổng quát.
+ * Không nhận phần tử null; getAll() trả về bản sao để mã gọi không sửa trực tiếp
+ * danh sách đang được quản lý.
  */
-
 public class Manager<T> {
-    private List<T> items = new ArrayList<>();
+    private final List<T> items = new ArrayList<>();
 
     public void add(T item) {
-        if (item != null) {
-            items.add(item);
+        if (item == null) {
+            throw new IllegalArgumentException("Không thể thêm phần tử null vào Manager.");
         }
+        items.add(item);
     }
 
     public boolean remove(T item) {
+        if (item == null) {
+            return false;
+        }
         return items.remove(item);
     }
 
@@ -27,11 +30,12 @@ public class Manager<T> {
         return new ArrayList<>(items);
     }
 
-    // Tìm kiếm và lọc bằng Predicate + Stream
+    /** Tìm kiếm/lọc danh sách bằng Predicate và Stream. */
     public List<T> find(Predicate<T> condition) {
-        return items.stream()
-                .filter(condition)
-                .toList();
+        if (condition == null) {
+            throw new IllegalArgumentException("Điều kiện tìm kiếm không được null.");
+        }
+        return items.stream().filter(condition).toList();
     }
 
     public int size() {
