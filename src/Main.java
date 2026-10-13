@@ -140,7 +140,7 @@ public class Main {
         cart.addItem(nhom, 5.0);
 
         Customer customer = new Customer("C001", "Nguyễn Văn Thoáng", "", "", CustomerType.REGULAR);
-        PurchaseOrder order = new PurchaseOrder("PL001", customer, cart);
+        PurchaseOrder order = PurchaseOrder.forCustomer("PL001", customer, cart);
         Payment paymentMethod = new CashPayment("nguyen van thoang", "8320487362",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
 
         Invoice invoice = new Invoice("INV-999", order, paymentMethod);
