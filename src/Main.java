@@ -42,9 +42,9 @@ public class Main {
         // ==========================================
         System.out.println("\n========== KIỂM THỬ THANH TOÁN ==========");
 
-        Payment p1 = new CashPayment("Nguyen Hoang Luan","8972964179",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
-        Payment p2 = new BankPayment("Vietcombank", "1012345678", "NGUYEN VAN A","9872461857",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
-        Payment p3 = new EWalletPayment("MoMo", "0909123456","nguyen the khang","7493384957",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
+        Payment p1 = new CashPayment("Nguyen Hoang Luan","8972964179",new Employee("id111", "nguyen hoang luan", "0325728429", List.of("xom 1", "van tuong")));
+        Payment p2 = new BankPayment("Vietcombank", "1012345678", "NGUYEN VAN A","9872461857",new Employee("id112", "nguyen van a", "07782642552", List.of("xom 1", "van tuong")));
+        Payment p3 = new EWalletPayment("MoMo", "0909123456","nguyen the khang","7493384957",new Employee("id113", "nguyen van a", "07782642552", List.of("xom 1", "van tuong")));
 
         p1.pay(300000);
         p2.pay(300000);
@@ -155,7 +155,7 @@ public class Main {
         supplierBenefits.setCustomerPercentagePolicy(
                 "C001", "Ưu đãi riêng nhà cung cấp C001", 0.05);
         order.applySupplierBenefit(supplierBenefits);
-        Payment paymentMethod = new CashPayment("nguyen van thoang", "8320487362",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
+        Payment paymentMethod = new CashPayment("nguyen van thoang", "8320487362",new Employee("id114", "nguyen van a", "07782642552", List.of("xom 1", "van tuong")));
 
         Invoice invoice = new Invoice("INV-999", order, paymentMethod);
         invoice.processPayment(); // Thực hiện chi trả và chuyển trạng thái phiếu sang COMPLETED.
