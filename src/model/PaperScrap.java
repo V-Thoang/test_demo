@@ -11,6 +11,7 @@ public class PaperScrap extends ScrapItem{
 
     public PaperScrap(String id, String name, double pricePerKg, double weight, PaperType type) {
         super(id, name, pricePerKg, weight);
+        if (type == null) throw new IllegalArgumentException("Loại giấy không được null.");
         this.type = type;
     }
 
