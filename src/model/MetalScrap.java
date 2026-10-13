@@ -12,6 +12,7 @@ public class MetalScrap extends ScrapItem {
 
     public MetalScrap(String id, String name, double pricePerKg, double weight, MetalType type) {
         super(id, name, pricePerKg, weight);
+        if (type == null) throw new IllegalArgumentException("Loại kim loại không được null.");
         this.type = type;
     }
 
