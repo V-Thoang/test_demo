@@ -10,6 +10,7 @@ public class EWasteScrap extends ScrapItem {
     private EWasteType type;
     public EWasteScrap(String id, String name, double pricePerKg, double weight, EWasteType type) {
         super(id, name, pricePerKg, weight);
+        if (type == null) throw new IllegalArgumentException("Loại phế liệu điện tử không được null.");
         this.type = type;
     }
 
