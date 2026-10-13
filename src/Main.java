@@ -139,10 +139,12 @@ public class Main {
         cart.addItem(sat);
         cart.addItem(nhom);
 
-        PurchaseOrder order = new PurchaseOrder("PL001", "Nguyễn Văn Thoáng", cart);
+        Customer customer = new Customer("C001", "Nguyễn Văn Thoáng", "", "", CustomerType.REGULAR);
+        PurchaseOrder order = new PurchaseOrder("PL001", customer, cart);
         Payment paymentMethod = new CashPayment("nguyen van thoang", "8320487362",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
 
         Invoice invoice = new Invoice("INV-999", order, paymentMethod);
+        invoice.processPayment(); // Thực hiện chi trả và chuyển trạng thái phiếu sang COMPLETED.
         invoice.printInvoice();
     }
 }
