@@ -33,19 +33,20 @@ public class EWalletPayment implements Payment {
     @Override
     public void pay(double soTien) {
         Payment.validateAmount(soTien);
-        System.out.println("[Thanh toán ví điện tử] " + soTien
-                + " VNĐ | Ví: " + viDienTu
-                + " | Tài khoản: " + soTaiKhoan
-                + " | Chủ tài khoản: " + tenTaiKhoan
-                + " | Mã giao dịch: " + payId);
+        System.out.println("[Thanh toan vi dien tu] cho khach hang:"
+                + soTien + " " + viDienTu + " " + soTaiKhoan
+                + " " + tenTaiKhoan + " " + payId + employeeInfo());
     }
 
     @Override
     public String getPayment() {
-        String employeeInfo = employee == null ? "" : "\n" + employee.getThongTin();
-        return "Ví điện tử: " + viDienTu
-                + " | Tài khoản: " + soTaiKhoan
-                + " | Chủ tài khoản: " + tenTaiKhoan
-                + " | Mã giao dịch: " + payId + employeeInfo;
+        return "Vi dien tu: " + viDienTu
+                + " So tai khoan: " + soTaiKhoan
+                + " Ma giao dich: " + payId
+                + " Ten tai khoan: " + tenTaiKhoan + employeeInfo();
+    }
+
+    private String employeeInfo() {
+        return employee == null ? "" : " nv: " + employee.getThongTin();
     }
 }
