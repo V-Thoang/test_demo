@@ -1,37 +1,42 @@
 package manager;
+
 import event.*;
-import model.*;
-import java.util.List;
 
 /**
- * Lớp quản lý kho phế liệu (Inventory Management Unit).
- * Chịu trách nhiệm theo dõi và điều hành toàn bộ lượng hàng phế liệu trong kho vựa:
- * - Quản lý danh sách tồn kho các mặt hàng phế liệu (ScrapItem).
- * - Cập nhật tăng/giảm khối lượng khả dụng (weight) khi nhập hoặc bán phế liệu.
- * - Kiểm tra ngưỡng tồn kho, tổng giá trị kho hàng và tích hợp phát sự kiện thông báo.
+ * Quản lý tồn kho của một mã mặt hàng.
+ * Khi nhập vượt sức chứa, lớp phát cảnh báo nhưng vẫn ghi nhận khối lượng thực tế đã nhập.
+ * Khi xuất kho, không cho phép xuất quá tồn hiện có.
  */
-
 public class InventoryManager {
-    private String idItem;
+    private final String idItem;
     private double khoiLuong;
-    private double sucChuaToiDa;
+    private final double sucChuaToiDa;
+
     public InventoryManager(String idItem, double khoiLuong, double sucChuaToiDa) {
-        this.idItem = idItem;
+        if (idItem == null || idItem.trim().isEmpty()) {
+            throw new IllegalArgumentException("Mã mặt hàng trong kho không được để trống.");
+        }
+        if (!Double.isFinite(khoiLuong) || khoiLuong < 0) {
+            throw new IllegalArgumentException("Khối lượng tồn ban đầu phải là số hữu hạn không âm.");
+        }
+        if (!Double.isFinite(sucChuaToiDa) || sucChuaToiDa <= 0) {
+            throw new IllegalArgumentException("Sức chứa tối đa phải là số hữu hạn lớn hơn 0.");
+        }
+        this.idItem = idItem.trim();
         this.khoiLuong = khoiLuong;
         this.sucChuaToiDa = sucChuaToiDa;
     }
 
-    //nhap them phe lieu khi thu mua tu khach hang(tang ton kho)
     public void addStock(double weight, EventManager eventManager) {
-        if (weight <= 0) {
-            throw new IllegalArgumentException("Khối lượng nhập kho phải lớn hơn 0");
+        validatePositiveWeight(weight, "Khối lượng nhập kho");
+        double newTotal = this.khoiLuong + weight;
+        if (!Double.isFinite(newTotal)) {
+            throw new IllegalArgumentException("Khối lượng tồn sau khi nhập vượt giới hạn số.");
         }
 
-        double newTotal = this.khoiLuong + weight;
-
-        // Kiểm tra quy tắc cảnh báo vượt sức chứa
         if (newTotal > this.sucChuaToiDa) {
-            String alert = String.format("CẢNH BÁO: Mặt hàng [%s] vượt sức chứa bãi! (Hiện có + Mới: %.2f kg / Tối đa: %.2f kg)",
+            String alert = String.format(
+                    "CẢNH BÁO: Mặt hàng [%s] vượt sức chứa bãi! (Tồn sau nhập: %.2f kg / Tối đa: %.2f kg)",
                     idItem, newTotal, sucChuaToiDa);
             if (eventManager != null) {
                 eventManager.publish(new ShopEvent("OUT_OF_CAPACITY", alert));
@@ -39,7 +44,6 @@ public class InventoryManager {
                 System.out.println("[WARNING] " + alert);
             }
         }
-
         this.khoiLuong = newTotal;
     }
 
@@ -47,36 +51,34 @@ public class InventoryManager {
         addStock(weight, null);
     }
 
-    // Giảm tồn kho khi xuất bán cho nhà máy tái chế
     public void removeStock(double weight) {
-        if (weight <= 0) {
-            throw new IllegalArgumentException("Khối lượng xuất kho phải lớn hơn 0");
-        }
-
-        // Quy tắc: Không cho xuất quá số lượng tồn
+        validatePositiveWeight(weight, "Khối lượng xuất kho");
         if (weight > this.khoiLuong) {
             throw new IllegalArgumentException(String.format(
                     "Xuất kho thất bại: [%s] không đủ hàng trong kho! (Tồn: %.2f kg, Yêu cầu xuất: %.2f kg)",
                     idItem, khoiLuong, weight));
         }
-
         this.khoiLuong -= weight;
     }
 
-    // Cập nhật lại khối lượng tồn kho
     public void updateStock(double newWeight) {
-        if (newWeight < 0) {
-            throw new IllegalArgumentException("Khối lượng tồn kho không được âm");
+        if (!Double.isFinite(newWeight) || newWeight < 0) {
+            throw new IllegalArgumentException("Khối lượng tồn kho phải là số hữu hạn không âm.");
         }
         this.khoiLuong = newWeight;
+        if (newWeight > sucChuaToiDa) {
+            System.out.printf("[WARNING] Mặt hàng [%s] đang vượt sức chứa: %.2f / %.2f kg%n",
+                    idItem, newWeight, sucChuaToiDa);
+        }
     }
 
-    // Kiểm tra số lượng tồn kho hiện tại
-    public double checkStock() {
-        return this.khoiLuong;
+    private static void validatePositiveWeight(double weight, String label) {
+        if (!Double.isFinite(weight) || weight <= 0) {
+            throw new IllegalArgumentException(label + " phải là số hữu hạn lớn hơn 0.");
+        }
     }
 
-    // Getters & Setters
+    public double checkStock() { return this.khoiLuong; }
     public String getIdItem() { return idItem; }
     public double getKhoiLuong() { return khoiLuong; }
     public double getSucChuaToiDa() { return sucChuaToiDa; }
