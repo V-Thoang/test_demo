@@ -1,45 +1,51 @@
 package payment;
+
 import model.Employee;
 
-/**
- * Triển khai phương thức thanh toán qua Chuyển khoản Ngân hàng (Bank Transfer).
- * - Nghiệp vụ: Dùng cho các đơn hàng lớn, đại lý hoặc khách VIP,
- *   lưu trữ thông tin số tài khoản, ngân hàng thụ hưởng và mã giao dịch chuyển khoản.
- */
+/** Mô phỏng chi trả qua chuyển khoản ngân hàng. */
+public class BankPayment implements Payment {
+    private final String nganHang;
+    private final String soTaiKhoan;
+    private final String tenTaiKhoan;
+    private final String payId;
+    private final Employee employee;
 
-public class BankPayment implements Payment{
-    private String nganHang;
-    private String soTaiKhoan;
-    private String tenTaiKhoan;
-    private String payId;
-    private Employee employee;
-
-    public BankPayment(String nganHang, String soTaiKhoan, String tenTaiKhoan, String payId, Employee employee) {
-        this.nganHang = nganHang;
-        this.soTaiKhoan = soTaiKhoan;
-        this.tenTaiKhoan = tenTaiKhoan;
-        this.payId = payId;
+    public BankPayment(String nganHang, String soTaiKhoan, String tenTaiKhoan,
+                       String payId, Employee employee) {
+        this.nganHang = requireText(nganHang, "Tên ngân hàng");
+        this.soTaiKhoan = requireText(soTaiKhoan, "Số tài khoản");
+        this.tenTaiKhoan = requireText(tenTaiKhoan, "Tên chủ tài khoản");
+        this.payId = requireText(payId, "Mã giao dịch");
         this.employee = employee;
     }
+
     public BankPayment(String nganHang, String soTaiKhoan, String tenTaiKhoan, String payId) {
-        this.nganHang = nganHang;
-        this.soTaiKhoan = soTaiKhoan;
-        this.tenTaiKhoan = tenTaiKhoan;
-        this.payId = payId;
+        this(nganHang, soTaiKhoan, tenTaiKhoan, payId, null);
+    }
+
+    private static String requireText(String value, String label) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(label + " không được để trống.");
+        }
+        return value.trim();
     }
 
     @Override
-    public void pay(double So_Tien) {
-        System.out.println("[Chuyen khoan ngan hang] cho  khach hang:"
-                + So_Tien +" "+ nganHang +" "+ soTaiKhoan +" "+ tenTaiKhoan + " " + payId);
+    public void pay(double soTien) {
+        Payment.validateAmount(soTien);
+        System.out.println("[Chuyển khoản ngân hàng] " + soTien
+                + " VNĐ | Ngân hàng: " + nganHang
+                + " | Số tài khoản: " + soTaiKhoan
+                + " | Chủ tài khoản: " + tenTaiKhoan
+                + " | Mã giao dịch: " + payId);
     }
+
     @Override
     public String getPayment() {
-        String thongTinNv="";
-        if (employee!=null)
-        {
-            thongTinNv=employee.getThongTin();
-        }
-        return "Ngan hang: "+nganHang +" So tai khoan: "+ soTaiKhoan + " Ma giao dich: " + payId +"\n"+ thongTinNv;
+        String employeeInfo = employee == null ? "" : "\n" + employee.getThongTin();
+        return "Ngân hàng: " + nganHang
+                + " | Số tài khoản: " + soTaiKhoan
+                + " | Chủ tài khoản: " + tenTaiKhoan
+                + " | Mã giao dịch: " + payId + employeeInfo;
     }
 }
