@@ -86,6 +86,13 @@ public class PurchaseOrder {
         clearSupplierBenefit();
     }
 
+    /** Thêm trực tiếp một dòng phiếu với đơn giá và khối lượng đã cân tường minh. */
+    public void addItem(ScrapItem item, double pricePerKg, double weightKg) {
+        ensureEditable();
+        order.add(new PurchaseOrderItem(item, pricePerKg, weightKg));
+        clearSupplierBenefit();
+    }
+
     public void removeItem(String id) {
         ensureEditable();
         if (id == null || id.trim().isEmpty()) {
