@@ -139,8 +139,22 @@ public class Main {
         cart.addItem(sat, 25.0);
         cart.addItem(nhom, 5.0);
 
-        Customer customer = new Customer("C001", "Nguyễn Văn Thoáng", "", "", CustomerType.REGULAR);
+        // Các tỷ lệ dưới đây là dữ liệu demo để kiểm tra cơ chế ưu đãi; hãy đổi thành chính sách thực tế của cửa hàng.
+        Customer customer = new Customer("C001", "Nguyễn Văn Thoáng", "", "", CustomerType.VIP);
         PurchaseOrder order = PurchaseOrder.forCustomer("PL001", customer, cart);
+
+        SupplierBenefitPolicy supplierBenefits = new SupplierBenefitPolicy();
+        supplierBenefits.setTypePercentagePolicy(
+                CustomerType.REGULAR, "Chính sách nhà cung cấp thường", 0.0);
+        supplierBenefits.setTypePercentagePolicy(
+                CustomerType.VIP, "Thưởng nhà cung cấp VIP", 0.03);
+        supplierBenefits.setTypePerKilogramPolicy(
+                CustomerType.AGENCY, "Thưởng đại lý theo khối lượng", 500.0);
+
+        // Chính sách theo mã C001 có độ ưu tiên cao hơn chính sách chung của nhóm VIP.
+        supplierBenefits.setCustomerPercentagePolicy(
+                "C001", "Ưu đãi riêng nhà cung cấp C001", 0.05);
+        order.applySupplierBenefit(supplierBenefits);
         Payment paymentMethod = new CashPayment("nguyen van thoang", "8320487362",new Employee("nguyen van a","07782642552",List.of("xom 1","van tuong")));
 
         Invoice invoice = new Invoice("INV-999", order, paymentMethod);
