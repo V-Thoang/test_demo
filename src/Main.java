@@ -136,8 +136,8 @@ public class Main {
         ScrapItem nhom = new MetalScrap("M02", "Nhôm", 20000, 5.0, MetalType.KIM_LOAI_MAU);
 
         Cart cart = new Cart();
-        cart.addItem(sat);
-        cart.addItem(nhom);
+        cart.addItem(sat, 25.0);
+        cart.addItem(nhom, 5.0);
 
         Customer customer = new Customer("C001", "Nguyễn Văn Thoáng", "", "", CustomerType.REGULAR);
         PurchaseOrder order = new PurchaseOrder("PL001", customer, cart);
