@@ -33,19 +33,19 @@ public class BankPayment implements Payment {
     @Override
     public void pay(double soTien) {
         Payment.validateAmount(soTien);
-        System.out.println("[Chuyển khoản ngân hàng] " + soTien
-                + " VNĐ | Ngân hàng: " + nganHang
-                + " | Số tài khoản: " + soTaiKhoan
-                + " | Chủ tài khoản: " + tenTaiKhoan
-                + " | Mã giao dịch: " + payId);
+        System.out.println("[Chuyen khoan ngan hang] cho khach hang:"
+                + soTien + " " + nganHang + " " + soTaiKhoan
+                + " " + tenTaiKhoan + " " + payId + employeeInfo());
     }
 
     @Override
     public String getPayment() {
-        String employeeInfo = employee == null ? "" : "\n" + employee.getThongTin();
-        return "Ngân hàng: " + nganHang
-                + " | Số tài khoản: " + soTaiKhoan
-                + " | Chủ tài khoản: " + tenTaiKhoan
-                + " | Mã giao dịch: " + payId + employeeInfo;
+        return "Ngan hang: " + nganHang
+                + " So tai khoan: " + soTaiKhoan
+                + " Ma giao dich: " + payId + employeeInfo();
+    }
+
+    private String employeeInfo() {
+        return employee == null ? "" : " nv: " + employee.getThongTin();
     }
 }
