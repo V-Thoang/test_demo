@@ -7,8 +7,8 @@ import java.util.List;
 
 /**
  * Phiếu thu mua chính thức.
- * Giữ constructor cũ nhận tên khách để tương thích với Main hiện tại; có thêm constructor
- * nhận Customer để các luồng có hồ sơ khách dùng được đối tượng khách hàng thay vì chỉ tên.
+ * Giữ constructor cũ nhận tên khách để tương thích; dùng forCustomer() khi có Customer
+ * để tránh mơ hồ với constructor nhận String khi truyền null.
  */
 public class PurchaseOrder {
     private final String orderId;
