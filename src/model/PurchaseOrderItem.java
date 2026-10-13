@@ -1,29 +1,50 @@
 package model;
 
 /**
- * Lớp đại diện cho từng dòng chi tiết phế liệu trong Phiếu thu mua chính thức (PurchaseOrder).
- * Chốt cố định giá trị phế liệu, khối lượng thực cân và thành tiền tại thời điểm hoàn tất giao dịch.
+ * Dòng chi tiết của phiếu thu mua.
+ * Giá và khối lượng là dữ liệu lịch sử của giao dịch; không lấy lại từ ScrapItem
+ * khi tính tiền vì giá danh mục hoặc khối lượng đối tượng có thể thay đổi về sau.
  */
-
 public class PurchaseOrderItem {
-    private ScrapItem item;
-    private double pricePerKgNow;
-    public PurchaseOrderItem(ScrapItem item, double pricePerKgNow){
-        this.item=item;
-        this.pricePerKgNow=pricePerKgNow;
+    private final ScrapItem item;
+    private final double pricePerKgNow;
+    private final double weightKg;
+
+    public PurchaseOrderItem(ScrapItem item) {
+        this(requireItem(item), item.getPricePerKg(), item.getWeight());
     }
 
-    public PurchaseOrderItem(ScrapItem item){
-        this.item=item;
+    public PurchaseOrderItem(ScrapItem item, double pricePerKgNow) {
+        this(requireItem(item), pricePerKgNow, item.getWeight());
     }
 
-    public ScrapItem getItem(){ return item; }
+    public PurchaseOrderItem(ScrapItem item, double pricePerKgNow, double weightKg) {
+        if (item == null) {
+            throw new IllegalArgumentException("Mặt hàng trong chi tiết phiếu không được null.");
+        }
+        if (!Double.isFinite(pricePerKgNow) || pricePerKgNow <= 0) {
+            throw new IllegalArgumentException("Đơn giá tại thời điểm thu mua phải lớn hơn 0.");
+        }
+        if (!Double.isFinite(weightKg) || weightKg <= 0) {
+            throw new IllegalArgumentException("Khối lượng thu mua phải lớn hơn 0.");
+        }
+        this.item = item;
+        this.pricePerKgNow = pricePerKgNow;
+        this.weightKg = weightKg;
+    }
+
+    private static ScrapItem requireItem(ScrapItem item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Mặt hàng trong chi tiết phiếu không được null.");
+        }
+        return item;
+    }
+
+    public ScrapItem getItem() { return item; }
     public double getPricePerKgNow() { return pricePerKgNow; }
-    public double calPrice() {
-        return item.getPricePerKg() * item.getWeight();
-    }
-    public double getWeightKg() {
-        return item.getWeight();
-    }
+    public double getWeightKg() { return weightKg; }
 
+    public double calPrice() {
+        return pricePerKgNow * weightKg;
+    }
 }
