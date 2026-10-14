@@ -9,6 +9,7 @@ public class Cart {
     private final List<CartItem> items = new ArrayList<>();
 
     public void addItem(ScrapItem item) {
+        if (item == null) throw new IllegalArgumentException("Mặt hàng không được để trống.");
         addItem(item, item.getWeight());
     }
 
