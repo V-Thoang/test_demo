@@ -233,12 +233,12 @@ public class Main {
         System.out.println("              KIỂM THỬ TRUY VẤN 21 - 30                    ");
         System.out.println("------------------------------------------------------------------");
 
-        System.out.println("\n[TRUY VẤN 21] Tìm khách hàng theo mã");
-        CustomerQueries.q1_findCustomerById(danhSachKhachHang, "CUST01");
+        System.out.println("\n[TRUY VẤN 21] Tìm khách hàng chưa phát sinh đơn thu mua");
+        CustomerQueries.q1_findCustomersWithoutOrders(danhSachKhachHang, allOrders);
 
         System.out.println("\n------------------------------------------------------------");
-        System.out.println("[TRUY VẤN 22] Tìm khách hàng theo số điện thoại");
-        CustomerQueries.q2_findCustomersByPhone(danhSachKhachHang, "0944333444");
+        System.out.println("[TRUY VẤN 22] Tìm khách hàng có từ hai đơn thu mua trở lên");
+        CustomerQueries.q2_findRepeatCustomers(danhSachKhachHang, allOrders);
 
         System.out.println("\n------------------------------------------------------------");
         System.out.println("[TRUY VẤN 23] Tìm khách hàng theo tên");
