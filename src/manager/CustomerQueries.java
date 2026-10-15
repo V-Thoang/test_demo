@@ -42,7 +42,7 @@ public class CustomerQueries {
     public List<Customer> findByPhone(String phone) {
         String keyword = safe(phone);
         return customers.stream()
-                .filter(c -> c.getPhone().equals(keyword))
+                .filter(c -> safe(c.getPhone()).equals(keyword))
                 .collect(Collectors.toList());
     }
 
@@ -80,7 +80,7 @@ public class CustomerQueries {
             }
 
             boolean hasPlasticOverLimit = purchaseOrder.getItems().stream()
-                    .filter(PurchaseOrderItem::isPlasticScrap)
+                    .filter(item -> item.getItem() instanceof PlasticScrap)
                     .anyMatch(item -> item.getWeightKg() > minKg);
 
             if (hasPlasticOverLimit) {
@@ -105,7 +105,7 @@ public class CustomerQueries {
     public List<Customer> findByPhonePrefix(String prefix) {
         String keyword = safe(prefix);
         return customers.stream()
-                .filter(c -> c.getPhone().startsWith(keyword))
+                .filter(c -> safe(c.getPhone()).startsWith(keyword))
                 .collect(Collectors.toList());
     }
 
