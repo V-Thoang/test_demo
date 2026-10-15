@@ -49,6 +49,9 @@ public class CustomerQueries {
     // 3. Tìm khách hàng theo tên, hỗ trợ tìm gần đúng/chứa ký tự.
     public List<Customer> findByName(String nameKeyword) {
         String keyword = safe(nameKeyword).toLowerCase(Locale.ROOT);
+        if (keyword.isEmpty()) {
+            return new ArrayList<>();
+        }
         return customers.stream()
                 .filter(c -> c.getName().toLowerCase(Locale.ROOT).contains(keyword))
                 .collect(Collectors.toList());
@@ -104,6 +107,9 @@ public class CustomerQueries {
     // 8. Lọc số điện thoại bắt đầu bằng đầu số cho trước.
     public List<Customer> findByPhonePrefix(String prefix) {
         String keyword = safe(prefix);
+        if (keyword.isEmpty()) {
+            return new ArrayList<>();
+        }
         return customers.stream()
                 .filter(c -> safe(c.getPhone()).startsWith(keyword))
                 .collect(Collectors.toList());
