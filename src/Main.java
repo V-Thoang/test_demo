@@ -183,7 +183,7 @@ public class Main {
         QueriesJava.q20_extractScrapItemDetail(items, "P01");
 
         // Thoáng: Bổ sung kiểm thử đúng 10 truy vấn khách hàng, giữ nguyên toàn bộ phần Main hiện có.
-        System.out.println("\\n------------------------------------------------------------------");
+        System.out.println("\n------------------------------------------------------------------");
         System.out.println("              KIỂM THỬ 10 TRUY VẤN KHÁCH HÀNG                    ");
         System.out.println("------------------------------------------------------------------");
 
