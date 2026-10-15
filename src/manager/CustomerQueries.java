@@ -7,265 +7,128 @@ import model.PaperScrap;
 import model.MetalScrap;
 import model.EWasteScrap;
 import model.PurchaseOrder;
-import model.PurchaseOrderItem;
 import model.ScrapItem;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
-/**
- * Thực hiện 10 truy vấn khách hàng và phế liệu bằng kiến thức Java cơ bản:
- * vòng lặp for, câu lệnh if, ArrayList và Map.
- */
+/** Mười truy vấn dùng Stream API và Lambda. */
 public class CustomerQueries {
-
     private final List<Customer> customers;
     private final List<PurchaseOrder> purchaseOrders;
 
     public CustomerQueries(List<Customer> customers, List<PurchaseOrder> purchaseOrders) {
-        this.customers = new ArrayList<Customer>();
-        this.purchaseOrders = new ArrayList<PurchaseOrder>();
-
-        if (customers != null) {
-            for (Customer customer : customers) {
-                this.customers.add(customer);
-            }
-        }
-
-        if (purchaseOrders != null) {
-            for (PurchaseOrder order : purchaseOrders) {
-                this.purchaseOrders.add(order);
-            }
-        }
+        this.customers = customers == null ? new ArrayList<>() : new ArrayList<>(customers);
+        this.purchaseOrders = purchaseOrders == null ? new ArrayList<>() : new ArrayList<>(purchaseOrders);
     }
 
-    // Câu 1: Tìm khách hàng theo mã khách hàng.
+    // 1. Tìm theo mã khách hàng.
     public List<Customer> findByCustomerId(String customerId) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        for (Customer customer : customers) {
-            if (customer != null && customerId != null
-                    && customer.getCustomerId().equalsIgnoreCase(customerId.trim())) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        if (customerId == null || customerId.trim().isEmpty()) return new ArrayList<>();
+        String id = customerId.trim();
+        return customers.stream()
+                .filter(c -> c != null && c.getCustomerId().equalsIgnoreCase(id))
+                .collect(Collectors.toList());
     }
 
-    // Câu 2: Lọc khách hàng theo số điện thoại đã đăng ký.
+    // 2. Tìm theo số điện thoại đăng ký.
     public List<Customer> findByPhone(String phone) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        if (phone == null) {
-            return result;
-        }
-
-        for (Customer customer : customers) {
-            if (customer != null && customer.getPhone() != null
-                    && customer.getPhone().equals(phone.trim())) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        if (phone == null) return new ArrayList<>();
+        String value = phone.trim();
+        return customers.stream()
+                .filter(c -> c != null && c.getPhone() != null && c.getPhone().equals(value))
+                .collect(Collectors.toList());
     }
 
-    // Câu 3: Tìm khách hàng theo tên; cho phép nhập một phần tên.
+    // 3. Tìm tên gần đúng.
     public List<Customer> findByName(String nameKeyword) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        if (nameKeyword == null || nameKeyword.trim().isEmpty()) {
-            return result;
-        }
-
-        String keyword = nameKeyword.trim().toLowerCase();
-
-        for (Customer customer : customers) {
-            if (customer != null && customer.getName() != null
-                    && customer.getName().toLowerCase().contains(keyword)) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        if (nameKeyword == null || nameKeyword.trim().isEmpty()) return new ArrayList<>();
+        String keyword = nameKeyword.trim().toLowerCase(Locale.ROOT);
+        return customers.stream()
+                .filter(c -> c != null && c.getName() != null
+                        && c.getName().toLowerCase(Locale.ROOT).contains(keyword))
+                .collect(Collectors.toList());
     }
 
-    // Câu 4: Lấy danh sách tất cả khách hàng.
+    // 4. Lấy tất cả khách hàng.
     public List<Customer> getAllCustomers() {
-        List<Customer> result = new ArrayList<Customer>();
-
-        for (Customer customer : customers) {
-            result.add(customer);
-        }
-
-        return result;
+        return customers.stream().filter(c -> c != null).collect(Collectors.toList());
     }
 
-    // Câu 5: Lọc khách hàng theo loại khách hàng.
+    // 5. Lọc theo loại khách hàng.
     public List<Customer> findByCustomerType(CustomerType customerType) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        if (customerType == null) {
-            return result;
-        }
-
-        for (Customer customer : customers) {
-            if (customer != null && customer.getCustomerType() == customerType) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        if (customerType == null) return new ArrayList<>();
+        return customers.stream()
+                .filter(c -> c != null && c.getCustomerType() == customerType)
+                .collect(Collectors.toList());
     }
 
-    // Câu 6: Tìm khách hàng có ít nhất một mặt hàng phế liệu nhựa nặng hơn minKg.
-    // Mỗi khách hàng chỉ xuất hiện một lần trong kết quả.
+    // 6. Khách hàng có mặt hàng nhựa nặng hơn minKg; loại khách trùng theo mã.
     public List<Customer> findCustomersSellingPlasticOver(double minKg) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        for (PurchaseOrder order : purchaseOrders) {
-            if (order == null || order.getCustomer() == null || order.getItems() == null) {
-                continue;
-            }
-
-            Customer customer = order.getCustomer();
-            boolean foundPlastic = false;
-
-            for (PurchaseOrderItem orderItem : order.getItems()) {
-                if (orderItem != null && orderItem.getItem() instanceof PlasticScrap
-                        && orderItem.getWeightKg() > minKg) {
-                    foundPlastic = true;
-                    break;
-                }
-            }
-
-            if (foundPlastic && !containsCustomer(result, customer.getCustomerId())) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        Map<String, Customer> matched = new LinkedHashMap<>();
+        purchaseOrders.stream()
+                .filter(o -> o != null && o.getCustomer() != null && o.getItems() != null)
+                .filter(o -> o.getItems().stream().anyMatch(i -> i != null
+                        && i.getItem() instanceof PlasticScrap && i.getWeightKg() > minKg))
+                .map(PurchaseOrder::getCustomer)
+                .forEach(c -> matched.putIfAbsent(c.getCustomerId(), c));
+        return new ArrayList<>(matched.values());
     }
 
-    // Câu 7: Tìm khách hàng thiếu địa chỉ hoặc số điện thoại.
+    // 7. Khách thiếu địa chỉ hoặc số điện thoại.
     public List<Customer> findCustomersMissingAddressOrPhone() {
-        List<Customer> result = new ArrayList<Customer>();
-
-        for (Customer customer : customers) {
-            if (customer != null
-                    && (isBlank(customer.getAddress()) || isBlank(customer.getPhone()))) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        return customers.stream()
+                .filter(c -> c != null && (isBlank(c.getAddress()) || isBlank(c.getPhone())))
+                .collect(Collectors.toList());
     }
 
-    // Câu 8: Tìm khách hàng có số điện thoại bắt đầu bằng đầu số được nhập.
+    // 8. Số điện thoại bắt đầu bằng đầu số.
     public List<Customer> findByPhonePrefix(String prefix) {
-        List<Customer> result = new ArrayList<Customer>();
-
-        if (prefix == null || prefix.trim().isEmpty()) {
-            return result;
-        }
-
-        String phonePrefix = prefix.trim();
-
-        for (Customer customer : customers) {
-            if (customer != null && customer.getPhone() != null
-                    && customer.getPhone().startsWith(phonePrefix)) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        if (prefix == null || prefix.trim().isEmpty()) return new ArrayList<>();
+        String start = prefix.trim();
+        return customers.stream()
+                .filter(c -> c != null && c.getPhone() != null && c.getPhone().startsWith(start))
+                .collect(Collectors.toList());
     }
 
-    // Câu 9: Lấy danh sách khách hàng VIP.
+    // 9. Khách hàng VIP.
     public List<Customer> getVipCustomers() {
-        List<Customer> result = new ArrayList<Customer>();
-
-        for (Customer customer : customers) {
-            if (customer != null && customer.getCustomerType() == CustomerType.VIP) {
-                result.add(customer);
-            }
-        }
-
-        return result;
+        return customers.stream()
+                .filter(c -> c != null && c.getCustomerType() == CustomerType.VIP)
+                .collect(Collectors.toList());
     }
 
-    // Câu 10: Tính tổng khối lượng theo loại phế liệu từ danh sách đầu vào.
+    // 10. Tổng khối lượng theo loại phế liệu.
     public Map<String, Double> totalWeightByScrapType(List<ScrapItem> scrapItems) {
-        Map<String, Double> totals = new LinkedHashMap<String, Double>();
-
-        if (scrapItems == null) {
-            return totals;
-        }
-
-        for (ScrapItem item : scrapItems) {
-            if (item == null) {
-                continue;
-            }
-
-            String category = getScrapCategory(item);
-            double currentTotal = 0;
-
-            if (totals.containsKey(category)) {
-                currentTotal = totals.get(category);
-            }
-
-            totals.put(category, currentTotal + item.getWeight());
-        }
-
+        Map<String, Double> totals = new LinkedHashMap<>();
+        if (scrapItems == null) return totals;
+        scrapItems.stream()
+                .filter(item -> item != null)
+                .forEach(item -> totals.merge(getScrapCategory(item), item.getWeight(), Double::sum));
         return totals;
     }
 
-    // Xác định nhóm phế liệu dựa trên lớp của đối tượng.
     private String getScrapCategory(ScrapItem item) {
-        if (item instanceof PlasticScrap) {
-            return "Nhựa";
-        } else if (item instanceof PaperScrap) {
-            return "Giấy";
-        } else if (item instanceof MetalScrap) {
-            return "Kim loại";
-        } else if (item instanceof EWasteScrap) {
-            return "Điện tử";
-        } else {
-            return "Khác";
-        }
-    }
-
-    // Kiểm tra khách hàng đã có trong danh sách kết quả chưa.
-    private boolean containsCustomer(List<Customer> list, String customerId) {
-        for (Customer customer : list) {
-            if (customer != null && customer.getCustomerId().equals(customerId)) {
-                return true;
-            }
-        }
-
-        return false;
+        if (item instanceof PlasticScrap) return "Nhựa";
+        if (item instanceof PaperScrap) return "Giấy";
+        if (item instanceof MetalScrap) return "Kim loại";
+        if (item instanceof EWasteScrap) return "Điện tử";
+        return "Khác";
     }
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
 
-    // In danh sách khách hàng ra màn hình.
     public static void printCustomers(String title, List<Customer> result) {
         System.out.println("\n--- " + title + " ---");
-
         if (result == null || result.isEmpty()) {
             System.out.println("Không tìm thấy khách hàng.");
             return;
         }
-
-        for (Customer customer : result) {
-            if (customer != null) {
-                customer.displayInfo();
-            }
-        }
+        result.stream().filter(c -> c != null).forEach(Customer::displayInfo);
     }
 }
