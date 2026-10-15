@@ -1,6 +1,7 @@
 package queriesJava;
 
 import enums.CustomerType;
+import enums.OrderStatus;
 import model.Customer;
 import model.PlasticScrap;
 import model.PurchaseOrder;
@@ -65,6 +66,7 @@ public class CustomerQueries {
     public static void q6_findCustomersSellingPlasticOver3Kg(List<Customer> customers, List<PurchaseOrder> orders) {
         List<String> customerIds = orders == null ? Collections.emptyList() : orders.stream()
                 .filter(Objects::nonNull)
+                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
                 .filter(o -> o.getCustomer() != null)
                 .filter(o -> o.getItems() != null && o.getItems().stream()
                         .filter(Objects::nonNull)
