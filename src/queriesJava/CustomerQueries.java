@@ -1,11 +1,8 @@
 package queriesJava;
 
 import enums.CustomerType;
-import enums.OrderStatus;
 import model.Customer;
-import model.PlasticScrap;
 import model.PurchaseOrder;
-import model.PurchaseOrderItem;
 import model.ScrapItem;
 
 import java.util.Collections;
@@ -62,15 +59,12 @@ public class CustomerQueries {
                 .forEach(Customer::displayInfo);
     }
 
-    // 6. Tìm khách hàng có bán ít nhất một mặt hàng nhựa nặng trên 3 kg trong các đơn thu mua.
-    public static void q6_findCustomersSellingPlasticOver3Kg(List<Customer> customers, List<PurchaseOrder> orders) {
+    // 6. Tìm khách hàng có tổng giá trị các giao dịch thu mua lớn hơn 2.000.000 VNĐ.
+    public static void q6_findCustomersWithPurchasesOver2Million(List<Customer> customers, List<PurchaseOrder> orders) {
         List<String> customerIds = orders == null ? Collections.emptyList() : orders.stream()
                 .filter(Objects::nonNull)
-                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
                 .filter(o -> o.getCustomer() != null)
-                .filter(o -> o.getItems() != null && o.getItems().stream()
-                        .filter(Objects::nonNull)
-                        .anyMatch(i -> i.getItem() instanceof PlasticScrap && i.getWeightKg() > 3.0))
+                .filter(o -> o.calTotal() > 2_000_000)
                 .map(o -> o.getCustomer().getCustomerId())
                 .distinct()
                 .toList();
