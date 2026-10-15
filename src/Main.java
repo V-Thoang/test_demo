@@ -192,7 +192,7 @@ public class Main {
         CustomerQueries.q3_findCustomersByName(danhSachKhachHang, "An Phát");
         CustomerQueries.q4_getAllCustomers(danhSachKhachHang);
         CustomerQueries.q5_findCustomersByType(danhSachKhachHang, CustomerType.REGULAR);
-        CustomerQueries.q6_findCustomersSellingPlasticOver3Kg(danhSachKhachHang, allOrders);
+        CustomerQueries.q6_findCustomersWithPurchasesOver2Million(danhSachKhachHang, allOrders);
         CustomerQueries.q7_findCustomersWithMissingContact(danhSachKhachHang);
         CustomerQueries.q8_findCustomersByPhonePrefix(danhSachKhachHang, "093");
         CustomerQueries.q9_getVipCustomers(danhSachKhachHang);
