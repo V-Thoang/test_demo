@@ -145,5 +145,86 @@ public class Main {
 
         Invoice invoice = new Invoice("INV-999", order, paymentMethod,nv1,Reward);
         invoice.printInvoice();
+
+        // ==========================================
+        // PHẦN 8: KIỂM THỬ 10 TRUY VẤN KHÁCH HÀNG
+        // ==========================================
+        System.out.println("\n========== KIỂM THỬ 10 TRUY VẤN KHÁCH HÀNG ==========");
+
+        List<Customer> customersForQuery = new ArrayList<>();
+        Customer kh1 = new Customer("KH001", "Nguyen Van An", "0901234567", "TP.HCM", CustomerType.VIP);
+        Customer kh2 = new Customer("KH002", "Tran Thi Binh", "0912345678", "Binh Duong", CustomerType.REGULAR);
+        Customer kh3 = new Customer("KH003", "Le Van Cuong", "0987654321", "Dong Nai", CustomerType.AGENCY);
+
+        customersForQuery.add(kh1);
+        customersForQuery.add(kh2);
+        customersForQuery.add(kh3);
+
+        // Tạo dữ liệu phế liệu để kiểm tra truy vấn.
+        ScrapItem nhuaQuery1 = new PlasticScrap("QPL01", "Chai nhựa PET", 8000, 5.0, PlasticType.PET);
+        ScrapItem giayQuery = new PaperScrap("QPA01", "Giấy carton", 3000, 2.0, PaperType.NEWSPAPER);
+        ScrapItem nhuaQuery2 = new PlasticScrap("QPL02", "Nhựa HDPE", 6000, 1.5, PlasticType.HDPE);
+        ScrapItem kimLoaiQuery = new MetalScrap("QME01", "Sắt vụn", 7000, 4.0, MetalType.KIM_LOAI_DEN);
+        ScrapItem dienTuQuery = new EWasteScrap("QEW01", "Bo mạch cũ", 15000, 0.8, EWasteType.CLEANORIGIN);
+
+        List<ScrapItem> scrapItemsForQuery = Arrays.asList(
+                nhuaQuery1, giayQuery, nhuaQuery2, kimLoaiQuery, dienTuQuery);
+
+        // Tạo phiếu thu mua gắn với khách hàng để kiểm thử câu 6.
+        Cart cartQuery1 = new Cart("Q-CART01");
+        cartQuery1.addItem(nhuaQuery1);
+        cartQuery1.addItem(giayQuery);
+        PurchaseOrder orderQuery1 = new PurchaseOrder("Q-PO01", kh1, cartQuery1);
+
+        Cart cartQuery2 = new Cart("Q-CART02");
+        cartQuery2.addItem(nhuaQuery2);
+        cartQuery2.addItem(kimLoaiQuery);
+        PurchaseOrder orderQuery2 = new PurchaseOrder("Q-PO02", kh2, cartQuery2);
+
+        List<PurchaseOrder> ordersForQuery = Arrays.asList(orderQuery1, orderQuery2);
+        CustomerQueries customerQueries = new CustomerQueries(customersForQuery, ordersForQuery);
+
+        // Câu 1: Tìm theo mã khách hàng.
+        CustomerQueries.printCustomers("Câu 1 - Tìm mã KH001",
+                customerQueries.findByCustomerId("KH001"));
+
+        // Câu 2: Tìm theo số điện thoại.
+        CustomerQueries.printCustomers("Câu 2 - Tìm số điện thoại 0912345678",
+                customerQueries.findByPhone("0912345678"));
+
+        // Câu 3: Tìm tên chứa từ khóa (không phân biệt chữ hoa/thường).
+        CustomerQueries.printCustomers("Câu 3 - Tìm tên chứa 'van'",
+                customerQueries.findByName("van"));
+
+        // Câu 4: Lấy tất cả khách hàng.
+        CustomerQueries.printCustomers("Câu 4 - Tất cả khách hàng",
+                customerQueries.getAllCustomers());
+
+        // Câu 5: Lọc theo loại khách hàng.
+        CustomerQueries.printCustomers("Câu 5 - Khách hàng REGULAR",
+                customerQueries.findByCustomerType(CustomerType.REGULAR));
+
+        // Câu 6: Khách hàng có phế liệu nhựa trên 3 kg.
+        CustomerQueries.printCustomers("Câu 6 - Khách bán nhựa trên 3 kg",
+                customerQueries.findCustomersSellingPlasticOver(3.0));
+
+        // Câu 7: Khách thiếu địa chỉ hoặc số điện thoại.
+        CustomerQueries.printCustomers("Câu 7 - Khách thiếu địa chỉ hoặc số điện thoại",
+                customerQueries.findCustomersMissingAddressOrPhone());
+
+        // Câu 8: Lọc theo đầu số điện thoại.
+        CustomerQueries.printCustomers("Câu 8 - Số điện thoại bắt đầu bằng 090",
+                customerQueries.findByPhonePrefix("090"));
+
+        // Câu 9: Lấy khách hàng VIP.
+        CustomerQueries.printCustomers("Câu 9 - Khách hàng VIP",
+                customerQueries.getVipCustomers());
+
+        // Câu 10: Tính tổng khối lượng theo nhóm phế liệu.
+        System.out.println("\n--- Câu 10 - Tổng khối lượng theo loại phế liệu ---");
+        Map<String, Double> weightByType = customerQueries.totalWeightByScrapType(scrapItemsForQuery);
+        weightByType.forEach((type, weight) ->
+                System.out.println(type + ": " + weight + " kg"));
+
     }
 }
