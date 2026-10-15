@@ -17,10 +17,11 @@ import java.util.stream.Collectors;
  */
 public class CustomerQueries {
 
-    // 1. Tìm khách hàng chưa phát sinh đơn thu mua.
-    public static void q1_findCustomersWithoutOrders(List<Customer> customers, List<PurchaseOrder> orders) {
-        List<String> customerIdsWithOrders = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
+    // 1. Tìm khách hàng có ít nhất một đơn thu mua bị hủy.
+    public static void q1_findCustomersWithCancelledOrders(List<Customer> customers, List<PurchaseOrder> orders) {
+        List<String> customerIds = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
                 .filter(Objects::nonNull)
+                .filter(o -> o.getStatus() == OrderStatus.CANCELLED)
                 .filter(o -> o.getCustomer() != null)
                 .map(o -> o.getCustomer().getCustomerId())
                 .distinct()
@@ -28,24 +29,29 @@ public class CustomerQueries {
 
         safeCustomers(customers).stream()
                 .filter(Objects::nonNull)
-                .filter(c -> !customerIdsWithOrders.contains(c.getCustomerId()))
+                .filter(c -> customerIds.contains(c.getCustomerId()))
                 .forEach(Customer::displayInfo);
     }
 
-    // 2. Tìm khách hàng có từ hai đơn thu mua trở lên.
-    public static void q2_findRepeatCustomers(List<Customer> customers, List<PurchaseOrder> orders) {
-        Map<String, Long> orderCountByCustomer = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
+    // 2. Tìm khách hàng có đơn thu mua với tổng khối lượng lớn nhất.
+    public static void q2_findCustomerWithHeaviestOrder(List<Customer> customers, List<PurchaseOrder> orders) {
+        (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
                 .filter(Objects::nonNull)
                 .filter(o -> o.getCustomer() != null)
-                .collect(Collectors.groupingBy(
-                        o -> o.getCustomer().getCustomerId(),
-                        Collectors.counting()
-                ));
-
-        safeCustomers(customers).stream()
-                .filter(Objects::nonNull)
-                .filter(c -> orderCountByCustomer.getOrDefault(c.getCustomerId(), 0L) >= 2)
-                .forEach(Customer::displayInfo);
+                .max(java.util.Comparator.comparingDouble(PurchaseOrder::getTotalWeight))
+                .ifPresentOrElse(
+                        order -> {
+                            System.out.println("Khách hàng có đơn thu mua khối lượng lớn nhất:");
+                            safeCustomers(customers).stream()
+                                    .filter(Objects::nonNull)
+                                    .filter(c -> c.getCustomerId().equals(order.getCustomer().getCustomerId()))
+                                    .findFirst()
+                                    .ifPresent(Customer::displayInfo);
+                            System.out.printf("Mã đơn: %s | Tổng khối lượng: %.2f kg%n",
+                                    order.getOrderId(), order.getTotalWeight());
+                        },
+                        () -> System.out.println("Không có đơn thu mua để thống kê.")
+                );
     }
 
     // 3. Tìm khách hàng theo tên, không phân biệt hoa thường và hỗ trợ tên gần đúng.
