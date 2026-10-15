@@ -9,12 +9,13 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class QueriesJava {
+    // Thoáng: Bộ 10 truy vấn chính được cập nhật theo các lớp hiện có trong project.
     private static final DecimalFormat df = new DecimalFormat("#,### VNĐ");
 
     // 1. Lấy danh sách tất cả các phiếu thu mua và in báo cáo chi tiết
     public static void q1_getAllOrdersDetailed(List<PurchaseOrder> orders) {
         System.out.println("=== 1. DANH SÁCH TOÀN BỘ PHIẾU THU MUA ===");
-        orders.stream().forEach(o -> {
+        safeOrders(orders).stream().filter(Objects::nonNull).forEach(o -> {
             System.out.println("Mã đơn: " + o.getOrderId() +
                     " | Khách: " + (o.getCustomer() != null ? o.getCustomer().getName() : "Vãng lai") +
                     " | Số lượng mục: " + o.getItems().size() +
@@ -27,8 +28,9 @@ public class QueriesJava {
     // 2. Tìm kiếm chi tiết phiếu thu mua dựa trên mã phiếu
     public static void q2_findOrderByIdDetailed(List<PurchaseOrder> orders, String orderId) {
         System.out.println("\n=== 2. TÌM KIẾM CHI TIẾT ĐƠN HÀNG: " + orderId + " ===");
-        orders.stream()
-                .filter(o -> o.getOrderId().equalsIgnoreCase(orderId))
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
+                .filter(o -> orderId != null && o.getOrderId().equalsIgnoreCase(orderId))
                 .findFirst()
                 .ifPresentOrElse(
                         o -> {
@@ -48,7 +50,8 @@ public class QueriesJava {
     // 3. Lọc danh sách các phiếu thu mua đang ở trạng thái chờ xử lý (PENDING)
     public static List<PurchaseOrder> q3_getPendingOrdersDetailed(List<PurchaseOrder> orders) {
         System.out.println("\n=== 3. DANH SÁCH PHIẾU CHỜ XỬ LÝ (PENDING) ===");
-        List<PurchaseOrder> pendingList = orders.stream()
+        List<PurchaseOrder> pendingList = safeOrders(orders).stream()
+                .filter(Objects::nonNull)
                 .filter(o -> o.getStatus() == OrderStatus.PENDING)
                 .toList();
 
@@ -61,7 +64,8 @@ public class QueriesJava {
     // 4. Lấy danh sách phế phẩm kim loại trong các đơn đã hoàn tất (COMPLETED)
     public static void q4_getCompletedMetalItemsDetailed(List<PurchaseOrder> orders) {
         System.out.println("\n=== 4. PHẾ LIỆU KIM LOẠI TRONG CÁC ĐƠN HOÀN TẤT ===");
-        orders.stream()
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
                 .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
                 .flatMap(o -> o.getItems().stream())
                 .filter(item -> item.getItem() instanceof MetalScrap)
@@ -77,8 +81,9 @@ public class QueriesJava {
     // 5. Hiển thị danh sách chi tiết các mặt hàng nằm trong một phiếu thu mua cụ thể
     public static void q5_showItemsOfOrder(List<PurchaseOrder> orders, String orderId) {
         System.out.println("\n=== 5. CHI TIẾT MẶT HÀNG TRONG ĐƠN " + orderId + " ===");
-        orders.stream()
-                .filter(o -> o.getOrderId().equalsIgnoreCase(orderId))
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
+                .filter(o -> orderId != null && o.getOrderId().equalsIgnoreCase(orderId))
                 .flatMap(o -> o.getItems().stream())
                 .forEach(i -> System.out.println("- " + i.getItem().getName() +
                         " | Cân nặng: " + i.getWeightKg() + " kg" +
@@ -89,7 +94,8 @@ public class QueriesJava {
     // 6. Tìm phiếu thu mua có tổng tiền lớn nhất
     public static void q6_getHighestValueOrderDetailed(List<PurchaseOrder> orders) {
         System.out.println("\n=== 6. PHIẾU THU MUA CÓ GIÁ TRỊ LỚN NHẤT ===");
-        orders.stream()
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
                 .max(Comparator.comparingDouble(PurchaseOrder::calTotal))
                 .ifPresent(o -> {
                     System.out.println("Mã đơn cao nhất: " + o.getOrderId());
@@ -102,7 +108,8 @@ public class QueriesJava {
     // 7. Lọc các hóa đơn được thanh toán qua Chuyển khoản ngân hàng (BankPayment)
     public static void q7_getBankPaymentInvoicesDetailed(List<Invoice> invoices) {
         System.out.println("\n=== 7. CÁC HÓA ĐƠN THANH TOÁN CHUYỂN KHOẢN ===");
-        invoices.stream()
+        safeInvoices(invoices).stream()
+                .filter(Objects::nonNull)
                 .filter(inv -> inv.getPaymentMethod() instanceof BankPayment)
                 .forEach(inv -> {
                     System.out.println("Mã hóa đơn: " + inv.getInvoiceId() +
@@ -114,8 +121,9 @@ public class QueriesJava {
     // 8. Lấy danh sách kho chứa hơn 70% sức chứa tối đa
     public static void q8_getOver70PercentStockDetailed(List<InventoryManager> inventoryList) {
         System.out.println("\n=== 8. CÁC KHO CHỨA VƯỢT NGUỠNG 70% SỨC CHỨA ===");
-        inventoryList.stream()
-                .filter(inv -> (inv.checkStock() / inv.getSucChuaToiDa()) > 0.70)
+        safeInventories(inventoryList).stream()
+                .filter(Objects::nonNull)
+                .filter(inv -> inv.getSucChuaToiDa() > 0 && (inv.checkStock() / inv.getSucChuaToiDa()) > 0.70)
                 .forEach(inv -> {
                     double percentage = (inv.checkStock() / inv.getSucChuaToiDa()) * 100;
                     System.out.printf("Mã kho: %-15s | Hiện tại: %.2f kg / %.2f kg | Tỉ lệ lấp đầy: %.1f%%\n",
@@ -125,23 +133,36 @@ public class QueriesJava {
 
     // 9. Lọc phiếu thu mua được tạo trong ngày hôm nay nhưng bị hủy (CANCELLED)
     public static void q9_getTodayCancelledOrdersDetailed(List<PurchaseOrder> orders) {
-        System.out.println("\n=== 9. CÁC ĐƠN BỊ HỦY TRONG NGÀY HÔM NAY ===");
-        LocalDate today = LocalDate.now();
-        orders.stream()
+        System.out.println("\n=== 9. CÁC PHIẾU THU MUA BỊ HỦY (CANCELLED) ===");
+        // PurchaseOrder hiện chưa lưu ngày tạo/ngày hủy, vì vậy không giả định ngày là hôm nay.
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
                 .filter(o -> o.getStatus() == OrderStatus.CANCELLED)
                 .forEach(o -> System.out.println("Đơn hủy: " + o.getOrderId() +
-                        " | Khách hàng: " + o.getCustomer().getName() +
-                        " | Ngày xử lý: " + today));
+                        " | Khách hàng: " + (o.getCustomer() != null ? o.getCustomer().getName() : "Không rõ")));
     }
 
     // 10. Tìm các phiếu thu mua có tổng giá trị đơn hàng vượt quá 2.000.000 VNĐ
     public static void q10_getOrdersOver2MillionDetailed(List<PurchaseOrder> orders) {
         System.out.println("\n=== 10. ĐƠN HÀNG CÓ GIÁ TRỊ VƯỢT QUÁ 2.000.000 VNĐ ===");
-        orders.stream()
+        safeOrders(orders).stream()
+                .filter(Objects::nonNull)
                 .filter(o -> o.calTotal() > 2_000_000)
                 .forEach(o -> System.out.println("Mã đơn: " + o.getOrderId() +
                         " | Khách hàng: " + o.getCustomer().getName() +
                         " | Tổng tiền: " + df.format(o.calTotal())));
+    }
+
+    private static List<PurchaseOrder> safeOrders(List<PurchaseOrder> values) {
+        return values == null ? Collections.emptyList() : values;
+    }
+
+    private static List<Invoice> safeInvoices(List<Invoice> values) {
+        return values == null ? Collections.emptyList() : values;
+    }
+
+    private static List<InventoryManager> safeInventories(List<InventoryManager> values) {
+        return values == null ? Collections.emptyList() : values;
     }
 
     // CÁC TRUY VẤN BỔ SUNG NÂNG CAO (11 - 20)
