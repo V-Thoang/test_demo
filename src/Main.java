@@ -181,6 +181,23 @@ public class Main {
         QueriesJava.q18_getFullStockInventories(allWarehouses);
         QueriesJava.q19_getTop3LowestPriceItems(items);
         QueriesJava.q20_extractScrapItemDetail(items, "P01");
+
+        // Thoáng: Bổ sung kiểm thử đúng 10 truy vấn khách hàng, giữ nguyên toàn bộ phần Main hiện có.
+        System.out.println("\\n------------------------------------------------------------------");
+        System.out.println("              KIỂM THỬ 10 TRUY VẤN KHÁCH HÀNG                    ");
+        System.out.println("------------------------------------------------------------------");
+
+        CustomerQueries.q1_findCustomerById(danhSachKhachHang, "CUST01");
+        CustomerQueries.q2_findCustomersByPhone(danhSachKhachHang, "0944333444");
+        CustomerQueries.q3_findCustomersByName(danhSachKhachHang, "An Phát");
+        CustomerQueries.q4_getAllCustomers(danhSachKhachHang);
+        CustomerQueries.q5_findCustomersByType(danhSachKhachHang, CustomerType.REGULAR);
+        CustomerQueries.q6_findCustomersSellingPlasticOver3Kg(danhSachKhachHang, allOrders);
+        CustomerQueries.q7_findCustomersWithMissingContact(danhSachKhachHang);
+        CustomerQueries.q8_findCustomersByPhonePrefix(danhSachKhachHang, "093");
+        CustomerQueries.q9_getVipCustomers(danhSachKhachHang);
+        CustomerQueries.q10_totalWeightByScrapType(items);
+
     }
 
     // Hàm quy trình xử lý đơn hàng (Sử dụng đúng getOrderId() và getTenNhanVien() theo code gốc)
