@@ -187,16 +187,46 @@ public class Main {
         System.out.println("              KIỂM THỬ 10 TRUY VẤN KHÁCH HÀNG                    ");
         System.out.println("------------------------------------------------------------------");
 
+        System.out.println("\n[TRUY VẤN 1] Tìm khách hàng theo mã");
         CustomerQueries.q1_findCustomerById(danhSachKhachHang, "CUST01");
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 2] Tìm khách hàng theo số điện thoại");
         CustomerQueries.q2_findCustomersByPhone(danhSachKhachHang, "0944333444");
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 3] Tìm khách hàng theo tên");
         CustomerQueries.q3_findCustomersByName(danhSachKhachHang, "An Phát");
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 4] Hiển thị toàn bộ khách hàng");
         CustomerQueries.q4_getAllCustomers(danhSachKhachHang);
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 5] Lọc khách hàng theo loại");
         CustomerQueries.q5_findCustomersByType(danhSachKhachHang, CustomerType.REGULAR);
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 6] Tìm khách hàng có tổng giá trị thu mua trên 2.000.000 VNĐ");
         CustomerQueries.q6_findCustomersWithPurchasesOver2Million(danhSachKhachHang, allOrders);
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 7] Tìm khách hàng thiếu địa chỉ hoặc số điện thoại");
         CustomerQueries.q7_findCustomersWithMissingContact(danhSachKhachHang);
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 8] Tìm khách hàng theo đầu số điện thoại");
         CustomerQueries.q8_findCustomersByPhonePrefix(danhSachKhachHang, "093");
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 9] Hiển thị khách hàng VIP");
         CustomerQueries.q9_getVipCustomers(danhSachKhachHang);
+
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println("[TRUY VẤN 10] Tính tổng khối lượng theo từng loại phế liệu");
         CustomerQueries.q10_totalWeightByScrapType(items);
+
+        System.out.println("\n================ KẾT THÚC TRUY VẤN KHÁCH HÀNG ================\n");
 
     }
 
