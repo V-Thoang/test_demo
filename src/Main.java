@@ -88,6 +88,8 @@ public class Main {
         danhSachKhachHang.add(new Customer("CUST01", "Phạm Văn Minh", "0933111222", "12 Nguyễn Trãi, Q5", CustomerType.REGULAR));
         danhSachKhachHang.add(new Customer("CUST02", "Công ty Xây dựng An Phát", "0944333444", "45 Xô Viết Nghệ Tĩnh", CustomerType.AGENCY));
         danhSachKhachHang.add(new Customer("CUST03", "Bà Hoàng Thị Lan", "0955666777", "88 Võ Văn Tần, Q3", CustomerType.REGULAR));
+        danhSachKhachHang.add(new Customer("CUST04", "Nguyễn Gia Bảo", "0977888999", "22 Điện Biên Phủ, Q Bình Thạnh", CustomerType.VIP));
+        danhSachKhachHang.add(new Customer("CUST05", "Lê Minh Khang", "", "15 Lý Thường Kiệt, Q Tân Bình", CustomerType.REGULAR));
 
         System.out.println("3. Đã tạo List " + danhSachNhanVien.size() + " nhân viên và List " + danhSachKhachHang.size() + " khách hàng.\n");
 
@@ -141,7 +143,13 @@ public class Main {
 
         // Thoáng: Phần chạy kiểm thử 10 truy vấn chính theo dữ liệu mẫu ở Main.
         // ==================== CHẠY 10 CÂU TRUY VẤN CHI TIẾT ====================
-        List<PurchaseOrder> allOrders = List.of(order1, order2, order3, order4);
+        // Đơn kiểm thử riêng cho truy vấn 26; không chạy qua quy trình nhập kho thực tế.
+        Cart cartTestGiaTriCao = new Cart("CART_TEST_26");
+        cartTestGiaTriCao.addItem(items.get(3), 300000.0);
+        PurchaseOrder orderTestGiaTriCao = new PurchaseOrder("ORD_TEST_26", danhSachKhachHang.get(3), cartTestGiaTriCao);
+        orderTestGiaTriCao.setStatus(OrderStatus.COMPLETED);
+
+        List<PurchaseOrder> allOrders = List.of(order1, order2, order3, order4, orderTestGiaTriCao);
         List<InventoryManager> allWarehouses = List.of(khoKimLoai, khoGiay, khoNhua, khoDienTu);
 
         // Tạo danh sách hóa đơn mẫu để test Query 7
