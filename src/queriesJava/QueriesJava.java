@@ -56,8 +56,8 @@ public class QueriesJava {
                 .toList();
 
         pendingList.forEach(o -> System.out.println("Mã đơn: " + o.getOrderId() +
-                " | Khách hàng: " + o.getCustomer().getName() +
-                " | Ngày lập: " + LocalDate.now()));
+                " | Khách hàng: " + (o.getCustomer() != null ? o.getCustomer().getName() : "Không rõ") +
+                " | Trạng thái: " + o.getStatus()));
         return pendingList;
     }
 
@@ -131,8 +131,8 @@ public class QueriesJava {
                 });
     }
 
-    // 9. Lọc phiếu thu mua được tạo trong ngày hôm nay nhưng bị hủy (CANCELLED)
-    public static void q9_getTodayCancelledOrdersDetailed(List<PurchaseOrder> orders) {
+    // 9. Lọc các phiếu thu mua bị hủy (CANCELLED); model hiện chưa lưu ngày hủy.
+    public static void q9_getCancelledOrdersDetailed(List<PurchaseOrder> orders) {
         System.out.println("\n=== 9. CÁC PHIẾU THU MUA BỊ HỦY (CANCELLED) ===");
         // PurchaseOrder hiện chưa lưu ngày tạo/ngày hủy, vì vậy không giả định ngày là hôm nay.
         safeOrders(orders).stream()
