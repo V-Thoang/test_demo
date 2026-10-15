@@ -17,23 +17,34 @@ import java.util.stream.Collectors;
  */
 public class CustomerQueries {
 
-    // 1. Tìm khách hàng theo mã khách hàng.
-    public static void q1_findCustomerById(List<Customer> customers, String customerId) {
+    // 1. Tìm khách hàng chưa phát sinh đơn thu mua.
+    public static void q1_findCustomersWithoutOrders(List<Customer> customers, List<PurchaseOrder> orders) {
+        List<String> customerIdsWithOrders = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
+                .filter(Objects::nonNull)
+                .filter(o -> o.getCustomer() != null)
+                .map(o -> o.getCustomer().getCustomerId())
+                .distinct()
+                .toList();
+
         safeCustomers(customers).stream()
                 .filter(Objects::nonNull)
-                .filter(c -> customerId != null && c.getCustomerId().equalsIgnoreCase(customerId.trim()))
-                .findFirst()
-                .ifPresentOrElse(
-                        Customer::displayInfo,
-                        () -> System.out.println("Không tìm thấy khách hàng có mã: " + customerId)
-                );
+                .filter(c -> !customerIdsWithOrders.contains(c.getCustomerId()))
+                .forEach(Customer::displayInfo);
     }
 
-    // 2. Tìm khách hàng theo số điện thoại đã đăng ký.
-    public static void q2_findCustomersByPhone(List<Customer> customers, String phone) {
+    // 2. Tìm khách hàng có từ hai đơn thu mua trở lên.
+    public static void q2_findRepeatCustomers(List<Customer> customers, List<PurchaseOrder> orders) {
+        Map<String, Long> orderCountByCustomer = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
+                .filter(Objects::nonNull)
+                .filter(o -> o.getCustomer() != null)
+                .collect(Collectors.groupingBy(
+                        o -> o.getCustomer().getCustomerId(),
+                        Collectors.counting()
+                ));
+
         safeCustomers(customers).stream()
                 .filter(Objects::nonNull)
-                .filter(c -> phone != null && c.getPhone().equals(phone.trim()))
+                .filter(c -> orderCountByCustomer.getOrDefault(c.getCustomerId(), 0L) >= 2)
                 .forEach(Customer::displayInfo);
     }
 
