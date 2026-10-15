@@ -1,6 +1,7 @@
 package queriesJava;
 
 import enums.CustomerType;
+import enums.OrderStatus;
 import model.Customer;
 import model.PurchaseOrder;
 import model.ScrapItem;
@@ -59,14 +60,20 @@ public class CustomerQueries {
                 .forEach(Customer::displayInfo);
     }
 
-    // 6. Tìm khách hàng có tổng giá trị các giao dịch thu mua lớn hơn 2.000.000 VNĐ.
+    // 6. Tìm khách hàng có tổng giá trị các giao dịch thu mua đã hoàn tất lớn hơn 2.000.000 VNĐ.
     public static void q6_findCustomersWithPurchasesOver2Million(List<Customer> customers, List<PurchaseOrder> orders) {
-        List<String> customerIds = orders == null ? Collections.emptyList() : orders.stream()
+        Map<String, Double> totalByCustomer = (orders == null ? Collections.<PurchaseOrder>emptyList() : orders).stream()
                 .filter(Objects::nonNull)
+                .filter(o -> o.getStatus() == OrderStatus.COMPLETED)
                 .filter(o -> o.getCustomer() != null)
-                .filter(o -> o.calTotal() > 2_000_000)
-                .map(o -> o.getCustomer().getCustomerId())
-                .distinct()
+                .collect(Collectors.groupingBy(
+                        o -> o.getCustomer().getCustomerId(),
+                        Collectors.summingDouble(PurchaseOrder::calTotal)
+                ));
+
+        List<String> customerIds = totalByCustomer.entrySet().stream()
+                .filter(entry -> entry.getValue() > 2_000_000)
+                .map(Map.Entry::getKey)
                 .toList();
 
         safeCustomers(customers).stream()
