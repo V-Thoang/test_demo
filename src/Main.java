@@ -155,15 +155,34 @@ public class Main {
         System.out.println("              BÁO CÁO THỰC THI 10 CÂU TRUY VẤN STREAM             ");
         System.out.println("------------------------------------------------------------------");
 
+        System.out.println("\n-------------------- TRUY VẤN 1 --------------------");
         QueriesJava.q1_getAllOrdersDetailed(allOrders);
+
+        System.out.println("\n-------------------- TRUY VẤN 2 --------------------");
         QueriesJava.q2_findOrderByIdDetailed(allOrders, "ORD01");
+
+        System.out.println("\n-------------------- TRUY VẤN 3 --------------------");
         QueriesJava.q3_getPendingOrdersDetailed(allOrders);
+
+        System.out.println("\n-------------------- TRUY VẤN 4 --------------------");
         QueriesJava.q4_getCompletedMetalItemsDetailed(allOrders);
+
+        System.out.println("\n-------------------- TRUY VẤN 5 --------------------");
         QueriesJava.q5_showItemsOfOrder(allOrders, "ORD02");
+
+        System.out.println("\n-------------------- TRUY VẤN 6 --------------------");
         QueriesJava.q6_getHighestValueOrderDetailed(allOrders);
+
+        System.out.println("\n-------------------- TRUY VẤN 7 --------------------");
         QueriesJava.q7_getBankPaymentInvoicesDetailed(allInvoices);
+
+        System.out.println("\n-------------------- TRUY VẤN 8 --------------------");
         QueriesJava.q8_getOver70PercentStockDetailed(allWarehouses);
+
+        System.out.println("\n-------------------- TRUY VẤN 9 --------------------");
         QueriesJava.q9_getCancelledOrdersDetailed(allOrders);
+
+        System.out.println("\n-------------------- TRUY VẤN 10 --------------------");
         QueriesJava.q10_getOrdersOver2MillionDetailed(allOrders);
 
         // ==================== BÁO CÁO THỰC THI 10 CÂU TRUY VẤN MỚI (Q11 - Q20) ====================
@@ -171,15 +190,34 @@ public class Main {
         System.out.println("        BÁO CÁO THỰC THI BỘ 10 TRUY VẤN MỚI BỔ SUNG (Q11 - Q20)   ");
         System.out.println("------------------------------------------------------------------");
 
+        System.out.println("\n-------------------- TRUY VẤN 11 --------------------");
         QueriesJava.q11_getAllScrapItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 12 --------------------");
         QueriesJava.q12_getZeroPriceItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 13 --------------------");
         QueriesJava.q13_getHighPricePlasticItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 14 --------------------");
         QueriesJava.q14_getTotalValueMetalItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 15 --------------------");
         QueriesJava.q15_getCleanOriginEWasteItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 16 --------------------");
         QueriesJava.q16_findScrapItemById(items, "M01");
+
+        System.out.println("\n-------------------- TRUY VẤN 17 --------------------");
         QueriesJava.q17_getPlasticItemsOver3Kg(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 18 --------------------");
         QueriesJava.q18_getFullStockInventories(allWarehouses);
+
+        System.out.println("\n-------------------- TRUY VẤN 19 --------------------");
         QueriesJava.q19_getTop3LowestPriceItems(items);
+
+        System.out.println("\n-------------------- TRUY VẤN 20 --------------------");
         QueriesJava.q20_extractScrapItemDetail(items, "P01");
 
         // Thoáng: Bổ sung kiểm thử đúng 10 truy vấn khách hàng, giữ nguyên toàn bộ phần Main hiện có.
