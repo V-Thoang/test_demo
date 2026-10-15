@@ -139,6 +139,7 @@ public class Main {
         System.out.println("   + KHO ĐIỆN TỬ : " + khoDienTu.checkStock()  + " / " + khoDienTu.getSucChuaToiDa()  + " kg");
 
 
+        // Thoáng: Phần chạy kiểm thử 10 truy vấn chính theo dữ liệu mẫu ở Main.
         // ==================== CHẠY 10 CÂU TRUY VẤN CHI TIẾT ====================
         List<PurchaseOrder> allOrders = List.of(order1, order2, order3, order4);
         List<InventoryManager> allWarehouses = List.of(khoKimLoai, khoGiay, khoNhua, khoDienTu);
