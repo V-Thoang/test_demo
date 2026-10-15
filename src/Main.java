@@ -163,7 +163,7 @@ public class Main {
         QueriesJava.q6_getHighestValueOrderDetailed(allOrders);
         QueriesJava.q7_getBankPaymentInvoicesDetailed(allInvoices);
         QueriesJava.q8_getOver70PercentStockDetailed(allWarehouses);
-        QueriesJava.q9_getTodayCancelledOrdersDetailed(allOrders);
+        QueriesJava.q9_getCancelledOrdersDetailed(allOrders);
         QueriesJava.q10_getOrdersOver2MillionDetailed(allOrders);
 
         // ==================== BÁO CÁO THỰC THI 10 CÂU TRUY VẤN MỚI (Q11 - Q20) ====================
