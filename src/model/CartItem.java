@@ -1,11 +1,14 @@
 package model;
 
+import java.util.UUID;
+
 /**
  * Lớp đại diện cho một dòng sản phẩm chi tiết nằm trong giỏ hàng.
- * Liên kết một đối tượng phế liệu (ScrapItem) với khối lượng thu mua cụ thể trong đợt cân đó.
+ * Liên kết một đối tượng phế liệu (ScrapItem) với đơn giá của dòng hàng.
  */
 
 public class CartItem {
+    private final String cartItemId = UUID.randomUUID().toString();
     private ScrapItem item;
     private double pricePerKgNow;
 
@@ -14,12 +17,10 @@ public class CartItem {
     }
 
     public CartItem(ScrapItem item, double pricePerKgNow) {
-        // 1. Kiểm tra mặt hàng phế liệu không được null
         if (item == null) {
             throw new IllegalArgumentException("Mặt hàng phế liệu (item) không được để trống!");
         }
 
-        // 2. Kiểm tra đơn giá chốt tại thời điểm mua phải lớn hơn 0
         if (pricePerKgNow < 0) {
             throw new IllegalArgumentException("Đơn giá mới (pricePerKgNow) phải lớn hơn 0 VNĐ/kg!");
         }
@@ -28,7 +29,10 @@ public class CartItem {
         this.pricePerKgNow = pricePerKgNow;
     }
 
-    public double  getPricePerKgNow() {return pricePerKgNow;}
+    public String getCartItemId() { return cartItemId; }
+
+    public double getPricePerKgNow() { return pricePerKgNow; }
+
     public ScrapItem getItem() {
         return item;
     }
