@@ -99,33 +99,33 @@ public class Main {
         EventManager eventManager = new EventManager();
 
         Cart cart1 = new Cart("CART01");
-        cart1.addItem("CI01", items.get(0)); // M01
-        cart1.addItem("CI02", items.get(1)); // M03
-        cart1.addItem("CI03", items.get(4)); // P01
-        cart1.addItem("CI04", items.get(6)); // P03
-        PurchaseOrder order1 = new PurchaseOrder("ORD01", danhSachKhachHang.get(0), cart1, List.of("POI01", "POI02", "POI03", "POI04"));
+        cart1.addItem(items.get(0)); // M01
+        cart1.addItem(items.get(1)); // M03
+        cart1.addItem(items.get(4)); // P01
+        cart1.addItem(items.get(6)); // P03
+        PurchaseOrder order1 = new PurchaseOrder("ORD01", danhSachKhachHang.get(0), cart1);
         xuLyDonHang(order1, danhSachKhachHang.get(0), danhSachNhanVien.get(0), khoKimLoai, khoGiay, khoNhua, khoDienTu, eventManager, new CashPayment("PAY01", danhSachKhachHang.get(0).getName()));
 
         Cart cart2 = new Cart("CART02");
-        cart2.addItem("CI05", items.get(3));  // M05
-        cart2.addItem("CI06", items.get(4));  // M06
-        cart2.addItem("CI07", items.get(7));  // P05
-        cart2.addItem("CI08", items.get(14)); // E01
-        PurchaseOrder order2 = new PurchaseOrder("ORD02", danhSachKhachHang.get(1), cart2, List.of("POI05", "POI06", "POI07", "POI08"));
+        cart2.addItem(items.get(3));  // M05
+        cart2.addItem(items.get(4));  // M06
+        cart2.addItem(items.get(7));  // P05
+        cart2.addItem(items.get(14)); // E01
+        PurchaseOrder order2 = new PurchaseOrder("ORD02", danhSachKhachHang.get(1), cart2);
         xuLyDonHang(order2, danhSachKhachHang.get(1), danhSachNhanVien.get(1), khoKimLoai, khoGiay, khoNhua, khoDienTu, eventManager, new BankPayment("PAY02", "Techcombank", "190312345678", danhSachKhachHang.get(1).getName()));
 
         Cart cart3 = new Cart("CART03");
-        cart3.addItem("CI09", items.get(10)); // PL02 (Tràn kho Nhựa)
-        cart3.addItem("CI10", items.get(17)); // E06
-        PurchaseOrder order3 = new PurchaseOrder("ORD03", danhSachKhachHang.get(2), cart3, List.of("POI09", "POI10"));
+        cart3.addItem(items.get(10)); // PL02 (Tràn kho Nhựa)
+        cart3.addItem(items.get(17)); // E06
+        PurchaseOrder order3 = new PurchaseOrder("ORD03", danhSachKhachHang.get(2), cart3);
         xuLyDonHang(order3, danhSachKhachHang.get(2), danhSachNhanVien.get(2), khoKimLoai, khoGiay, khoNhua, khoDienTu, eventManager, new CashPayment("PAY03", danhSachKhachHang.get(2).getName()));
 
         Cart cart4 = new Cart("CART04");
-        cart4.addItem("CI11", items.get(11)); // PL04
-        cart4.addItem("CI12", items.get(12)); // PL05
-        cart4.addItem("CI13", items.get(15)); // E04
-        cart4.addItem("CI14", items.get(16)); // E02
-        PurchaseOrder order4 = new PurchaseOrder("ORD04", danhSachKhachHang.get(0), cart4, List.of("POI11", "POI12", "POI13", "POI14"));
+        cart4.addItem(items.get(11)); // PL04
+        cart4.addItem(items.get(12)); // PL05
+        cart4.addItem(items.get(15)); // E04
+        cart4.addItem(items.get(16)); // E02
+        PurchaseOrder order4 = new PurchaseOrder("ORD04", danhSachKhachHang.get(0), cart4);
         xuLyDonHang(order4, danhSachKhachHang.get(0), danhSachNhanVien.get(0), khoKimLoai, khoGiay, khoNhua, khoDienTu, eventManager, new CashPayment("PAY04", danhSachKhachHang.get(0).getName()));
 
         // 5. BÁO CÁO TỒN KHO CUỐI CÙNG
@@ -137,14 +137,14 @@ public class Main {
 
         // Đơn giả lập kiểm thử riêng cho truy vấn giá trị cao (Q26)
         Cart cartTestGiaTriCao = new Cart("CART_TEST_26");
-        cartTestGiaTriCao.addItem("CI15", items.get(3), 300000.0);
-        PurchaseOrder orderTestGiaTriCao = new PurchaseOrder("ORD_TEST_26", danhSachKhachHang.get(3), cartTestGiaTriCao, List.of("POI15"));
+        cartTestGiaTriCao.addItem(items.get(3), 300000.0);
+        PurchaseOrder orderTestGiaTriCao = new PurchaseOrder("ORD_TEST_26", danhSachKhachHang.get(3), cartTestGiaTriCao);
         orderTestGiaTriCao.setStatus(OrderStatus.COMPLETED);
 
         // Đơn hàng chờ xử lý (Q3)
         Cart cartPending = new Cart("CART_PENDING");
-        cartPending.addItem("CI16", items.get(0));
-        PurchaseOrder orderPending = new PurchaseOrder("ORD05_PENDING", danhSachKhachHang.get(3), cartPending, List.of("POI16"));
+        cartPending.addItem(items.get(0));
+        PurchaseOrder orderPending = new PurchaseOrder("ORD05_PENDING", danhSachKhachHang.get(3), cartPending);
         orderPending.setStatus(OrderStatus.PENDING);
 
         List<PurchaseOrder> allOrders = List.of(order1, order2, order3, order4, orderTestGiaTriCao, orderPending);
