@@ -37,9 +37,13 @@ public class PurchaseOrder {
         this.status = OrderStatus.PROCESSING;
 
         if (cart != null && cart.getCart() != null) {
-            for (CartItem x : cart.getCart()) {
+            for (int i = 0; i < cart.getCart().size(); i++) {
+                CartItem x = cart.getCart().get(i);
                 this.order.add(new PurchaseOrderItem(
-                        x.getItem(), x.getPricePerKgNow(), x.getItem().getWeight()));
+                        orderId + "_ITEM_" + (i + 1),
+                        x.getItem(),
+                        x.getPricePerKgNow(),
+                        x.getItem().getWeight()));
             }
         }
     }
