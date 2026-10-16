@@ -14,6 +14,7 @@ public class PurchaseOrder {
     private Customer customer;
     private List<PurchaseOrderItem> order = new ArrayList<>();
     private OrderStatus status = OrderStatus.PENDING;
+    private Invoice invoice;
 
     public void addItem(ScrapItem item) {
         order.add(new PurchaseOrderItem(item));
@@ -85,6 +86,24 @@ public class PurchaseOrder {
     public String getOrderId() { return this.orderId; }
     public List<PurchaseOrderItem> getItems() { return this.order; }
     public OrderStatus getStatus() { return this.status; }
+
+    public Invoice getInvoice() { return this.invoice; }
+
+    public void attachInvoice(Invoice invoice) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Hóa đơn không được để trống!");
+        }
+        if (this.invoice != null && this.invoice != invoice) {
+            throw new IllegalStateException("Đơn hàng " + orderId + " đã có hóa đơn!");
+        }
+        this.invoice = invoice;
+    }
+
+    public void detachInvoice(Invoice invoice) {
+        if (this.invoice == invoice) {
+            this.invoice = null;
+        }
+    }
 
     public void showOrder() {
         System.out.println("====== Hóa đơn của bạn là ======");
