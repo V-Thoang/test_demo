@@ -24,22 +24,12 @@ public class PurchaseOrder {
         order.removeIf(orderItem -> orderItem.getItem().getId().equals(id));
     }
 
-    // Constructor cũ: tạo mã chi tiết dễ đọc dựa trên mã đơn hàng.
     public PurchaseOrder(String orderId, Customer customer, Cart cart) {
-        this(orderId, customer, cart, taoDanhSachMaChiTiet(orderId, cart));
-    }
-
-    // Constructor cho phép nhập mã từng dòng chi tiết đơn hàng từ Main.
-    public PurchaseOrder(String orderId, Customer customer, Cart cart, List<String> purchaseOrderItemIds) {
         if (orderId == null || orderId.trim().isEmpty()) {
             throw new IllegalArgumentException("Mã đơn hàng không được để trống!");
         }
         if (customer == null) {
             throw new IllegalArgumentException("Khách hàng không được để trống!");
-        }
-        if (cart != null && cart.getCart() != null
-                && (purchaseOrderItemIds == null || purchaseOrderItemIds.size() != cart.getCart().size())) {
-            throw new IllegalArgumentException("Số mã chi tiết đơn hàng phải bằng số mặt hàng trong giỏ!");
         }
 
         this.orderId = orderId;
@@ -47,22 +37,11 @@ public class PurchaseOrder {
         this.status = OrderStatus.PROCESSING;
 
         if (cart != null && cart.getCart() != null) {
-            for (int i = 0; i < cart.getCart().size(); i++) {
-                CartItem x = cart.getCart().get(i);
+            for (CartItem x : cart.getCart()) {
                 this.order.add(new PurchaseOrderItem(
-                        purchaseOrderItemIds.get(i), x.getItem(), x.getPricePerKgNow(), x.getItem().getWeight()));
+                        x.getItem(), x.getPricePerKgNow(), x.getItem().getWeight()));
             }
         }
-    }
-
-    private static List<String> taoDanhSachMaChiTiet(String orderId, Cart cart) {
-        List<String> ids = new ArrayList<>();
-        if (cart != null && cart.getCart() != null) {
-            for (int i = 0; i < cart.getCart().size(); i++) {
-                ids.add(orderId + "_ITEM_" + (i + 1));
-            }
-        }
-        return ids;
     }
 
     public double calTotal() {
