@@ -47,18 +47,14 @@ public class PurchaseOrderItem {
         this.weightKgNow = item.getWeight();
     }
 
-    // Giữ các constructor cũ để tương thích với những đoạn code đang sử dụng.
-    public PurchaseOrderItem(ScrapItem item, double pricePerKgNow, double weightKgNow) {
-        this("POI_" + (item != null ? item.getId() : "UNKNOWN"), item, pricePerKgNow, weightKgNow);
-    }
-
-    public PurchaseOrderItem(ScrapItem item, double pricePerKgNow) {
-        this("POI_" + (item != null ? item.getId() : "UNKNOWN"), item, pricePerKgNow);
-    }
-
     public PurchaseOrderItem(ScrapItem item) {
-        this("POI_" + (item != null ? item.getId() : "UNKNOWN"), item,
-                item != null ? item.getPricePerKg() : 0.0);
+        if (item == null) {
+            throw new IllegalArgumentException("Mặt hàng phế liệu (item) không được để trống!");
+        }
+        this.purchaseOrderItemId = "POI_" + item.getId();
+        this.item = item;
+        this.pricePerKgNow = item.getPricePerKg();
+        this.weightKgNow = item.getWeight();
     }
 
     public String getPurchaseOrderItemId() { return purchaseOrderItemId; }
