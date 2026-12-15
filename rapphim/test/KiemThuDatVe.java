@@ -17,6 +17,7 @@ import java.util.List;
 public class KiemThuDatVe {
     static void chay() throws Exception {
         kiemTraDatVeHangChoVaLuuCsv();
+        kiemTraCapNhatTenPhimMauCu();
         kiemTraGiuGheVaHetHan();
     }
 
@@ -24,6 +25,7 @@ public class KiemThuDatVe {
         Path thuMuc = KiemThuHoTro.taoThuMucTam("nghiepvu");
         DongHoGiaLap dongHo = new DongHoGiaLap(Instant.parse("2026-12-15T08:00:00Z"), ZoneId.of("UTC"));
         String maVeDuocCapTuDong;
+        List<String> phimMau = List.of("Mẹ Mìn", "Con Mắt Thứ 3", "Trại Giam Hạnh Phúc");
         try {
             try (QuanLyDatVe quanLy = new QuanLyDatVe(new DocDuLieu(thuMuc), dongHo, false)) {
                 for (String maPhong : List.of("P01", "P02", "P03")) {
@@ -35,6 +37,8 @@ public class KiemThuDatVe {
                     KiemThuHoTro.bangNhau(suatMau.stream()
                                     .map(suat -> suat.getThoiGianChieu().getHour()).sorted().toList(),
                             List.of(9, 14, 19), "Khung giờ suất mẫu đúng cho phòng " + maPhong);
+                    KiemThuHoTro.dung(suatMau.stream().allMatch(suat -> phimMau.contains(suat.getTenPhim())),
+                            "Lịch mẫu chỉ sử dụng ba phim nhóm yêu cầu");
                 }
                 kiemTraKhongLapPhimCungGio(quanLy.layDanhSachSuatChieu());
                 KiemThuHoTro.bangNhau(quanLy.themBaSuatMauChoPhong("P01").size(), 0,
@@ -102,6 +106,45 @@ public class KiemThuDatVe {
                             "Cùng một phim không được tạo ở nhiều phòng cùng thời điểm");
                 }
             }
+        }
+    }
+
+    private static void kiemTraCapNhatTenPhimMauCu() throws Exception {
+        Path thuMuc = KiemThuHoTro.taoThuMucTam("doi-ten-phim-mau");
+        DongHoGiaLap dongHo = new DongHoGiaLap(Instant.parse("2026-12-15T08:00:00Z"), ZoneId.of("UTC"));
+        String maVe;
+        DocDuLieu kho = new DocDuLieu(thuMuc);
+        try {
+            try (QuanLyDatVe quanLy = new QuanLyDatVe(kho, dongHo, false)) {
+                maVe = quanLy.datVe("SC001", "Khách thử đổi phim", "", 1).getMaVe();
+            }
+
+            List<List<String>> lichCu = List.of(
+                    List.of("SC001", "Hành trình bí ẩn", "2026-12-15T09:00", "P01"),
+                    List.of("SC002", "Thành phố tương lai", "2026-12-15T14:00", "P01"),
+                    List.of("SC003", "Khu rừng kỳ diệu", "2026-12-15T19:00", "P01"),
+                    List.of("SC004", "Hành trình bí ẩn", "2026-12-15T09:00", "P02"),
+                    List.of("SC005", "Thành phố tương lai", "2026-12-15T14:00", "P02"),
+                    List.of("SC006", "Khu rừng kỳ diệu", "2026-12-15T19:00", "P02"),
+                    List.of("SC007", "Hành trình bí ẩn", "2026-12-15T09:00", "P03"),
+                    List.of("SC008", "Thành phố tương lai", "2026-12-15T14:00", "P03"),
+                    List.of("SC009", "Khu rừng kỳ diệu", "2026-12-15T19:00", "P03"));
+            kho.ghiCsv("suat.csv", List.of("maSuat", "tenPhim", "thoiGianChieu", "maPhong"), lichCu);
+
+            try (QuanLyDatVe quanLy = new QuanLyDatVe(kho, dongHo, false)) {
+                KiemThuHoTro.bangNhau(quanLy.timSuatChieu("SC001").orElseThrow().getTenPhim(), "Mẹ Mìn",
+                        "Lịch mẫu cũ được cập nhật tên phim theo phòng");
+                KiemThuHoTro.bangNhau(quanLy.timSuatChieu("SC004").orElseThrow().getTenPhim(), "Con Mắt Thứ 3",
+                        "Phòng thứ hai nhận phim khác cùng giờ");
+                KiemThuHoTro.bangNhau(quanLy.timSuatChieu("SC007").orElseThrow().getTenPhim(), "Trại Giam Hạnh Phúc",
+                        "Phòng thứ ba nhận phim còn lại cùng giờ");
+                KiemThuHoTro.dung(quanLy.timVe(maVe).isPresent(), "Đổi tên phim không làm mất vé đã đặt");
+                KiemThuHoTro.bangNhau(quanLy.timSuatChieu("SC001").orElseThrow().getSoDoGhe()
+                        .demTrangThai(TrangThaiGhe.DA_DAT), 1, "Đổi tên phim giữ nguyên trạng thái ghế đã đặt");
+                kiemTraKhongLapPhimCungGio(quanLy.layDanhSachSuatChieu());
+            }
+        } finally {
+            KiemThuHoTro.xoaThuMuc(thuMuc);
         }
     }
 

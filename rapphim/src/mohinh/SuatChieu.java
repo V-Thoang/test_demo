@@ -6,7 +6,7 @@ import java.util.Objects;
 /** Một suất chiếu có sơ đồ ghế riêng, kể cả khi dùng cùng một phòng. */
 public class SuatChieu {
     private final String maSuat;
-    private final String tenPhim;
+    private String tenPhim;
     private final LocalDateTime thoiGianChieu;
     private final PhongChieu phongChieu;
     private final SoDoGhe soDoGhe;
@@ -23,6 +23,10 @@ public class SuatChieu {
 
     public String getMaSuat() { return maSuat; }
     public String getTenPhim() { return tenPhim; }
+    public void capNhatTenPhim(String tenPhim) {
+        if (tenPhim == null || tenPhim.isBlank()) throw new IllegalArgumentException("Tên phim không được trống.");
+        this.tenPhim = tenPhim.trim();
+    }
     public LocalDateTime getThoiGianChieu() { return thoiGianChieu; }
     public PhongChieu getPhongChieu() { return phongChieu; }
     public SoDoGhe getSoDoGhe() { return soDoGhe; }

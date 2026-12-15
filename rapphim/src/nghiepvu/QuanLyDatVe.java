@@ -46,10 +46,9 @@ public class QuanLyDatVe implements AutoCloseable {
     private static final List<LocalTime> GIO_SUAT_MAU = List.of(
             LocalTime.of(9, 0), LocalTime.of(14, 0), LocalTime.of(19, 0));
     private static final List<String> PHIM_MAU = List.of(
-            "Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu",
-            "Vùng đất cổ tích", "Đường đua rực lửa", "Bí mật đại dương",
-            "Hồ sơ trinh thám", "Chuyến tàu cuối cùng", "Bầu trời xanh",
-            "Người gác rừng", "Ngày mai bắt đầu", "Mùa hè rực nắng");
+            "Mẹ Mìn", "Con Mắt Thứ 3", "Trại Giam Hạnh Phúc");
+    private static final List<String> PHIM_MAU_CU = List.of(
+            "Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu");
 
     private final DocDuLieu khoDuLieu;
     private final Clock dongHo;
@@ -414,7 +413,7 @@ public class QuanLyDatVe implements AutoCloseable {
     }
 
     private void taoDuLieuMauNeuCan() {
-        boolean vuaTaoDuLieu = false;
+        boolean vuaTaoDuLieu = capNhatPhimMauCuNeuCan();
         if (danhSachPhong.isEmpty()) {
             danhSachPhong.add(new PhongChieu("P01", "Phòng 1", 8, 12));
             danhSachPhong.add(new PhongChieu("P02", "Phòng 2", 10, 14));
@@ -427,6 +426,21 @@ public class QuanLyDatVe implements AutoCloseable {
             }
         }
         if (vuaTaoDuLieu || !java.nio.file.Files.exists(khoDuLieu.getThuMucDuLieu().resolve(FILE_PHONG))) luuToanBo();
+    }
+
+    private boolean capNhatPhimMauCuNeuCan() {
+        List<SuatChieu> lichMauCu = danhSachSuat.stream()
+                .filter(suat -> suat.getMaSuat().matches("SC00[1-9]")
+                        && PHIM_MAU_CU.contains(suat.getTenPhim()))
+                .sorted(Comparator.comparing(SuatChieu::getThoiGianChieu)
+                        .thenComparing(suat -> suat.getPhongChieu().getMaPhong()))
+                .toList();
+        for (SuatChieu suat : lichMauCu) {
+            int khungGio = suat.getThoiGianChieu().getHour() < 12 ? 0
+                    : suat.getThoiGianChieu().getHour() < 17 ? 1 : 2;
+            suat.capNhatTenPhim(chonPhimMau(suat.getPhongChieu(), khungGio, suat.getThoiGianChieu()));
+        }
+        return !lichMauCu.isEmpty();
     }
 
     private List<SuatChieu> themBaSuatMauNoiBo(PhongChieu phong) {
