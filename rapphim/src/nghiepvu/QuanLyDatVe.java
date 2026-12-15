@@ -46,7 +46,10 @@ public class QuanLyDatVe implements AutoCloseable {
     private static final List<LocalTime> GIO_SUAT_MAU = List.of(
             LocalTime.of(9, 0), LocalTime.of(14, 0), LocalTime.of(19, 0));
     private static final List<String> PHIM_MAU = List.of(
-            "Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu");
+            "Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu",
+            "Vùng đất cổ tích", "Đường đua rực lửa", "Bí mật đại dương",
+            "Hồ sơ trinh thám", "Chuyến tàu cuối cùng", "Bầu trời xanh",
+            "Người gác rừng", "Ngày mai bắt đầu", "Mùa hè rực nắng");
 
     private final DocDuLieu khoDuLieu;
     private final Clock dongHo;
@@ -442,12 +445,29 @@ public class QuanLyDatVe implements AutoCloseable {
             do {
                 maSuat = String.format(Locale.ROOT, "SC%03d", soSuatMauTiepTheo++);
             } while (timSuatNoiBo(maSuat).isPresent());
-            SuatChieu suat = new SuatChieu(maSuat, PHIM_MAU.get(i), gioChieu, phong);
+            SuatChieu suat = new SuatChieu(maSuat, chonPhimMau(phong, i, gioChieu), gioChieu, phong);
             danhSachSuat.add(suat);
             hangChoTheoSuat.put(maSuat, new HangDoi<>());
             daThem.add(suat);
         }
         return daThem;
+    }
+
+    private String chonPhimMau(PhongChieu phong, int viTriKhungGio, LocalDateTime gioChieu) {
+        int soPhimUngVien = Math.min(PHIM_MAU.size(), danhSachPhong.size());
+        int viTriPhong = Math.max(0, danhSachPhong.indexOf(phong));
+        int viTriBatDau = (viTriPhong + viTriKhungGio) % soPhimUngVien;
+        Set<String> phimDangChieuCungGio = new HashSet<>();
+        for (SuatChieu suat : danhSachSuat) {
+            if (suat.getThoiGianChieu().equals(gioChieu)) {
+                phimDangChieuCungGio.add(suat.getTenPhim().toLowerCase(Locale.ROOT));
+            }
+        }
+        for (int buoc = 0; buoc < soPhimUngVien; buoc++) {
+            String phim = PHIM_MAU.get((viTriBatDau + buoc) % soPhimUngVien);
+            if (!phimDangChieuCungGio.contains(phim.toLowerCase(Locale.ROOT))) return phim;
+        }
+        return PHIM_MAU.get(viTriBatDau) + " - " + phong.getMaPhong();
     }
 
     private void capNhatHetHanVaGhi() {

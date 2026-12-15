@@ -14,7 +14,9 @@ javac -encoding UTF-8 -d .\out $sourceFiles
 java '-Dfile.encoding=UTF-8' -cp .\out Main
 ```
 
-Lần chạy đầu tự tạo ba phòng; mỗi phòng có ba suất mẫu lúc `09:00`, `14:00` và `19:00`. Các suất đã qua trong ngày được chuyển sang ngày kế tiếp. Chọn `0` trong menu để lưu và thoát. Dữ liệu CSV nằm trong `rapphim/dulieu` khi chạy từ thư mục dự án hoặc trong `dulieu` khi chạy từ `rapphim`.
+Lần chạy đầu tự tạo ba phòng; mỗi phòng có ba suất mẫu lúc `09:00`, `14:00` và `19:00`. Tên phim được phân phối khác nhau giữa các phòng trong cùng giờ chiếu. Các suất đã qua trong ngày được chuyển sang ngày kế tiếp. Chọn `0` trong menu để lưu và thoát. Dữ liệu CSV nằm trong `rapphim/dulieu` khi chạy từ thư mục dự án hoặc trong `dulieu` khi chạy từ `rapphim`.
+
+Lịch đã lưu trong CSV được giữ nguyên khi chạy phiên bản mới. Vì vậy, thay đổi cách phân phối phim chỉ áp dụng cho lịch mẫu được tạo mới; dữ liệu đặt vé hiện có không bị ghi đè.
 
 Để bổ sung các khung giờ mẫu cho phòng đang có dữ liệu, chọn `14` → `3`, rồi nhập mã phòng. Chương trình bỏ qua suất trùng thời điểm trong cùng phòng. Bạn cũng có thể chọn `14` → `2` để tự thêm một suất với phim và giờ chiếu tùy ý.
 

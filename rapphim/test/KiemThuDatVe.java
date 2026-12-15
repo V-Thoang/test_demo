@@ -36,6 +36,7 @@ public class KiemThuDatVe {
                                     .map(suat -> suat.getThoiGianChieu().getHour()).sorted().toList(),
                             List.of(9, 14, 19), "Khung giờ suất mẫu đúng cho phòng " + maPhong);
                 }
+                kiemTraKhongLapPhimCungGio(quanLy.layDanhSachSuatChieu());
                 KiemThuHoTro.bangNhau(quanLy.themBaSuatMauChoPhong("P01").size(), 0,
                         "Không thêm trùng khi phòng đã có đủ suất mẫu");
 
@@ -46,6 +47,7 @@ public class KiemThuDatVe {
                 KiemThuHoTro.bangNhau(suatMoi.stream()
                                 .map(suat -> suat.getThoiGianChieu().getHour()).sorted().toList(),
                         List.of(9, 14, 19), "Phòng mới nhận đủ suất sáng, chiều, tối");
+                kiemTraKhongLapPhimCungGio(quanLy.layDanhSachSuatChieu());
                 LocalDateTime gioChieu = LocalDateTime.ofInstant(dongHo.instant(), dongHo.getZone()).plusHours(2);
                 SuatChieu suat = quanLy.themSuatChieu("TSC", "Phim thử", gioChieu, "T01");
                 Ve veDay = quanLy.datVe("TSC", "Khách đầu", "0900000001", 4);
@@ -86,6 +88,20 @@ public class KiemThuDatVe {
             }
         } finally {
             KiemThuHoTro.xoaThuMuc(thuMuc);
+        }
+    }
+
+    private static void kiemTraKhongLapPhimCungGio(List<SuatChieu> danhSach) {
+        for (int i = 0; i < danhSach.size(); i++) {
+            for (int j = i + 1; j < danhSach.size(); j++) {
+                SuatChieu a = danhSach.get(i);
+                SuatChieu b = danhSach.get(j);
+                if (a.getThoiGianChieu().equals(b.getThoiGianChieu())
+                        && !a.getPhongChieu().getMaPhong().equals(b.getPhongChieu().getMaPhong())) {
+                    KiemThuHoTro.dung(!a.getTenPhim().equalsIgnoreCase(b.getTenPhim()),
+                            "Cùng một phim không được tạo ở nhiều phòng cùng thời điểm");
+                }
+            }
         }
     }
 
