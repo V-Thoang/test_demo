@@ -14,7 +14,9 @@ javac -encoding UTF-8 -d .\out $sourceFiles
 java '-Dfile.encoding=UTF-8' -cp .\out Main
 ```
 
-Lần chạy đầu tự tạo ba phòng và một số suất chiếu mẫu nếu file dữ liệu chưa có bản ghi. Chọn `0` trong menu để lưu và thoát. Dữ liệu CSV nằm trong `rapphim/dulieu` khi chạy từ thư mục dự án hoặc trong `dulieu` khi chạy từ `rapphim`.
+Lần chạy đầu tự tạo ba phòng; mỗi phòng có ba suất mẫu lúc `09:00`, `14:00` và `19:00`. Các suất đã qua trong ngày được chuyển sang ngày kế tiếp. Chọn `0` trong menu để lưu và thoát. Dữ liệu CSV nằm trong `rapphim/dulieu` khi chạy từ thư mục dự án hoặc trong `dulieu` khi chạy từ `rapphim`.
+
+Để bổ sung các khung giờ mẫu cho phòng đang có dữ liệu, chọn `14` → `3`, rồi nhập mã phòng. Chương trình bỏ qua suất trùng thời điểm trong cùng phòng. Bạn cũng có thể chọn `14` → `2` để tự thêm một suất với phim và giờ chiếu tùy ý.
 
 Trong IntelliJ IDEA, mở dự án, chọn JDK 17 trở lên và chạy lớp `Main` trong `rapphim/src`.
 
@@ -35,7 +37,7 @@ Bộ kiểm thử tự chạy, không cần JUnit hay thư viện ngoài. Dữ l
 
 ## Chức năng
 
-- Quản lý nhiều phòng và nhiều suất chiếu; mỗi suất có sơ đồ ghế riêng.
+- Quản lý nhiều phòng và nhiều suất chiếu trong cùng một phòng; lịch mẫu có các khung sáng, chiều, tối, mỗi suất giữ sơ đồ ghế riêng.
 - Đặt một nhóm ghế liền nhau gần tâm phòng, tra cứu vé theo mã và hủy vé.
 - Khi hủy vé hoặc lượt giữ ghế, hệ thống xét yêu cầu đầu hàng chờ theo FIFO. Nếu yêu cầu đầu chưa đủ ghế liền nhau, các yêu cầu sau tiếp tục chờ.
 - Giữ ghế tối đa 5 phút, xác nhận thành vé, hủy lượt giữ hoặc tự động giải phóng khi hết hạn. Thời điểm hết hạn được lưu để xử lý đúng sau khi khởi động lại.

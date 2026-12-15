@@ -215,7 +215,8 @@ public class Menu {
     private void themPhongVaSuat() {
         System.out.println("\n1. Thêm phòng");
         System.out.println("2. Thêm suất chiếu");
-        int luaChon = docSoNguyen("Chọn: ", 1, 2);
+        System.out.println("3. Bổ sung các suất sáng, chiều, tối cho phòng");
+        int luaChon = docSoNguyen("Chọn: ", 1, 3);
         if (luaChon == 1) {
             String ma = docChuoi("Mã phòng: ");
             String ten = docChuoi("Tên phòng: ");
@@ -223,7 +224,7 @@ public class Menu {
             int soGhe = docSoNguyen("Số ghế mỗi hàng: ", 1, 200);
             quanLy.themPhong(ma, ten, soHang, soGhe);
             System.out.println("Đã thêm phòng " + ma + ".");
-        } else {
+        } else if (luaChon == 2) {
             inDanhSachPhong();
             String ma = docChuoi("Mã suất chiếu mới: ");
             String tenPhim = docChuoi("Tên phim: ");
@@ -231,6 +232,16 @@ public class Menu {
             String maPhong = docChuoi("Mã phòng: ");
             SuatChieu suat = quanLy.themSuatChieu(ma, tenPhim, gio, maPhong);
             System.out.println("Đã thêm suất chiếu: " + suat);
+        } else {
+            inDanhSachPhong();
+            String maPhong = docChuoi("Mã phòng cần bổ sung suất: ");
+            List<SuatChieu> daThem = quanLy.themBaSuatMauChoPhong(maPhong);
+            if (daThem.isEmpty()) {
+                System.out.println("Phòng đã có đủ các suất mẫu sắp tới hoặc không còn suất nào trống thời gian.");
+            } else {
+                System.out.println("Đã bổ sung " + daThem.size() + " suất chiếu:");
+                for (SuatChieu suat : daThem) System.out.println("- " + suat);
+            }
         }
     }
 

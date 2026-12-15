@@ -26,7 +26,26 @@ public class KiemThuDatVe {
         String maVeDuocCapTuDong;
         try {
             try (QuanLyDatVe quanLy = new QuanLyDatVe(new DocDuLieu(thuMuc), dongHo, false)) {
+                for (String maPhong : List.of("P01", "P02", "P03")) {
+                    List<SuatChieu> suatMau = quanLy.layDanhSachSuatChieu().stream()
+                            .filter(suat -> suat.getPhongChieu().getMaPhong().equals(maPhong))
+                            .toList();
+                    KiemThuHoTro.bangNhau(suatMau.size(), 3,
+                            "Mỗi phòng mẫu có đủ suất sáng, chiều, tối: " + maPhong);
+                    KiemThuHoTro.bangNhau(suatMau.stream()
+                                    .map(suat -> suat.getThoiGianChieu().getHour()).sorted().toList(),
+                            List.of(9, 14, 19), "Khung giờ suất mẫu đúng cho phòng " + maPhong);
+                }
+                KiemThuHoTro.bangNhau(quanLy.themBaSuatMauChoPhong("P01").size(), 0,
+                        "Không thêm trùng khi phòng đã có đủ suất mẫu");
+
                 quanLy.themPhong("T01", "Phòng thử", 1, 4);
+                List<SuatChieu> suatMoi = quanLy.themBaSuatMauChoPhong("T01");
+                KiemThuHoTro.bangNhau(suatMoi.size(), 3,
+                        "Có thể bổ sung ba khung giờ cho phòng đã tồn tại");
+                KiemThuHoTro.bangNhau(suatMoi.stream()
+                                .map(suat -> suat.getThoiGianChieu().getHour()).sorted().toList(),
+                        List.of(9, 14, 19), "Phòng mới nhận đủ suất sáng, chiều, tối");
                 LocalDateTime gioChieu = LocalDateTime.ofInstant(dongHo.instant(), dongHo.getZone()).plusHours(2);
                 SuatChieu suat = quanLy.themSuatChieu("TSC", "Phim thử", gioChieu, "T01");
                 Ve veDay = quanLy.datVe("TSC", "Khách đầu", "0900000001", 4);

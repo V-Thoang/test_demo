@@ -17,6 +17,7 @@ import ngoaile.VeKhongHopLeException;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,6 +43,10 @@ public class QuanLyDatVe implements AutoCloseable {
     private static final List<String> COT_VE = List.of("maVe", "maSuat", "tenKhach", "soDienThoai", "danhSachGhe", "thoiGianDat");
     private static final List<String> COT_CHO = List.of("maYeuCau", "maSuat", "tenKhach", "soDienThoai", "soGhe", "thoiGianDangKy");
     private static final List<String> COT_GIU = List.of("maGiu", "maSuat", "tenKhach", "soDienThoai", "danhSachGhe", "thoiGianBatDau", "hetHan");
+    private static final List<LocalTime> GIO_SUAT_MAU = List.of(
+            LocalTime.of(9, 0), LocalTime.of(14, 0), LocalTime.of(19, 0));
+    private static final List<String> PHIM_MAU = List.of(
+            "Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu");
 
     private final DocDuLieu khoDuLieu;
     private final Clock dongHo;
@@ -54,6 +59,7 @@ public class QuanLyDatVe implements AutoCloseable {
     private long soVeTiepTheo = 1;
     private long soYeuCauTiepTheo = 1;
     private long soGiuTiepTheo = 1;
+    private long soSuatMauTiepTheo = 1;
     private boolean daDong;
 
     public QuanLyDatVe(DocDuLieu khoDuLieu) {
@@ -132,6 +138,16 @@ public class QuanLyDatVe implements AutoCloseable {
         hangChoTheoSuat.put(ma, new HangDoi<>());
         luuToanBo();
         return moi;
+    }
+
+    /** Bổ sung các suất mẫu sáng, chiều, tối còn thiếu cho một phòng. */
+    public synchronized List<SuatChieu> themBaSuatMauChoPhong(String maPhong) {
+        capNhatHetHanVaGhi();
+        PhongChieu phong = timPhongNoiBo(maPhong)
+                .orElseThrow(() -> new RapPhimException("Không tìm thấy phòng " + maPhong + "."));
+        List<SuatChieu> daThem = themBaSuatMauNoiBo(phong);
+        if (!daThem.isEmpty()) luuToanBo();
+        return List.copyOf(daThem);
     }
 
     /** Đặt một vé cho k ghế trống liền nhau gần tâm phòng nhất. */
@@ -403,19 +419,35 @@ public class QuanLyDatVe implements AutoCloseable {
             vuaTaoDuLieu = true;
         }
         if (danhSachSuat.isEmpty()) {
-            LocalDateTime hienTai = LocalDateTime.now(dongHo).withSecond(0).withNano(0);
-            String[] phim = {"Hành trình bí ẩn", "Thành phố tương lai", "Khu rừng kỳ diệu"};
-            int soLuong = Math.min(3, danhSachPhong.size());
-            for (int i = 0; i < soLuong; i++) {
-                PhongChieu phong = danhSachPhong.get(i);
-                LocalDateTime gio = hienTai.plusHours(i == 0 ? 1 : i == 1 ? 3 : 24).withMinute(i == 2 ? 0 : 30);
-                String ma = String.format(Locale.ROOT, "SC%03d", i + 1);
-                danhSachSuat.add(new SuatChieu(ma, phim[i], gio, phong));
-                hangChoTheoSuat.put(ma, new HangDoi<>());
+            for (PhongChieu phong : danhSachPhong) {
+                vuaTaoDuLieu |= !themBaSuatMauNoiBo(phong).isEmpty();
             }
-            vuaTaoDuLieu = true;
         }
         if (vuaTaoDuLieu || !java.nio.file.Files.exists(khoDuLieu.getThuMucDuLieu().resolve(FILE_PHONG))) luuToanBo();
+    }
+
+    private List<SuatChieu> themBaSuatMauNoiBo(PhongChieu phong) {
+        LocalDateTime hienTai = LocalDateTime.now(dongHo).withSecond(0).withNano(0);
+        List<SuatChieu> daThem = new ArrayList<>();
+        for (int i = 0; i < GIO_SUAT_MAU.size(); i++) {
+            LocalDateTime gioChieu = hienTai.toLocalDate().atTime(GIO_SUAT_MAU.get(i));
+            if (!gioChieu.isAfter(hienTai)) gioChieu = gioChieu.plusDays(1);
+            LocalDateTime thoiDiemChieu = gioChieu;
+            boolean daCoSuat = danhSachSuat.stream().anyMatch(suat ->
+                    suat.getPhongChieu().getMaPhong().equals(phong.getMaPhong())
+                            && suat.getThoiGianChieu().equals(thoiDiemChieu));
+            if (daCoSuat) continue;
+
+            String maSuat;
+            do {
+                maSuat = String.format(Locale.ROOT, "SC%03d", soSuatMauTiepTheo++);
+            } while (timSuatNoiBo(maSuat).isPresent());
+            SuatChieu suat = new SuatChieu(maSuat, PHIM_MAU.get(i), gioChieu, phong);
+            danhSachSuat.add(suat);
+            hangChoTheoSuat.put(maSuat, new HangDoi<>());
+            daThem.add(suat);
+        }
+        return daThem;
     }
 
     private void capNhatHetHanVaGhi() {
