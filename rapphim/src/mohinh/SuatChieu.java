@@ -1,39 +1,58 @@
 package mohinh;
 
+import cautruc.HangDoi;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
-/** Một suất chiếu có sơ đồ ghế riêng, kể cả khi dùng cùng một phòng. */
 public class SuatChieu {
     private final String maSuat;
-    private String tenPhim;
+    private final String tenPhim;
+    private final PhongChieu phong;
     private final LocalDateTime thoiGianChieu;
-    private final PhongChieu phongChieu;
+    private final double giaCoBan;
     private final SoDoGhe soDoGhe;
+    private final HangDoi<LuotCho> hangCho;
 
-    public SuatChieu(String maSuat, String tenPhim, LocalDateTime thoiGianChieu, PhongChieu phongChieu) {
-        if (maSuat == null || maSuat.isBlank()) throw new IllegalArgumentException("Mã suất chiếu không được trống.");
-        if (tenPhim == null || tenPhim.isBlank()) throw new IllegalArgumentException("Tên phim không được trống.");
-        this.maSuat = maSuat.trim().toUpperCase(java.util.Locale.ROOT);
-        this.tenPhim = tenPhim.trim();
-        this.thoiGianChieu = Objects.requireNonNull(thoiGianChieu, "Thời gian chiếu không được null.");
-        this.phongChieu = Objects.requireNonNull(phongChieu, "Phòng chiếu không được null.");
-        this.soDoGhe = new SoDoGhe(phongChieu.getSoHang(), phongChieu.getSoGheMoiHang());
+    public SuatChieu(String maSuat, String tenPhim, PhongChieu phong,
+                     LocalDateTime thoiGianChieu, double giaCoBan) {
+        this.maSuat = maSuat;
+        this.tenPhim = tenPhim;
+        this.phong = phong;
+        this.thoiGianChieu = thoiGianChieu;
+        this.giaCoBan = giaCoBan;
+        this.soDoGhe = new SoDoGhe(phong.getSoHang(), phong.getSoCot());
+        this.hangCho = new HangDoi<>();
     }
 
-    public String getMaSuat() { return maSuat; }
-    public String getTenPhim() { return tenPhim; }
-    public void capNhatTenPhim(String tenPhim) {
-        if (tenPhim == null || tenPhim.isBlank()) throw new IllegalArgumentException("Tên phim không được trống.");
-        this.tenPhim = tenPhim.trim();
+    public String getMaSuat() {
+        return maSuat;
     }
-    public LocalDateTime getThoiGianChieu() { return thoiGianChieu; }
-    public PhongChieu getPhongChieu() { return phongChieu; }
-    public SoDoGhe getSoDoGhe() { return soDoGhe; }
+
+    public String getTenPhim() {
+        return tenPhim;
+    }
+
+    public PhongChieu getPhong() {
+        return phong;
+    }
+
+    public LocalDateTime getThoiGianChieu() {
+           return thoiGianChieu;
+    }
+
+    public double getGiaCoBan(){
+        return giaCoBan;
+    }
+
+    public SoDoGhe getSoDoGhe(){
+        return soDoGhe;
+    }
+
+    public HangDoi<LuotCho> getHangCho(){
+        return hangCho;
+    }
 
     @Override
-    public String toString() {
-        return maSuat + " | " + tenPhim + " | " + thoiGianChieu.toString().replace('T', ' ')
-                + " | " + phongChieu.getTenPhong();
+    public String toString(){
+        return maSuat + " | " + tenPhim + " | Phong: " + phong.getMaPhong() + " | Gio: " + thoiGianChieu + " | Trong: " + soDoGhe.demGheTrong() + "/" + phong.getTongSoGhe();
     }
 }

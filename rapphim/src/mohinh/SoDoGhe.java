@@ -1,156 +1,136 @@
 package mohinh;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-/** Mảng hai chiều quản lý tình trạng ghế của riêng một suất chiếu. */
 public class SoDoGhe {
+    private final int soHang;
+    private final int soCot;
     private final TrangThaiGhe[][] ghe;
 
-    public SoDoGhe(int soHang, int soGheMoiHang) {
-        if (soHang < 1 || soGheMoiHang < 1) {
-            throw new IllegalArgumentException("Sơ đồ phải có ít nhất một hàng và một ghế mỗi hàng.");
-        }
-        if (soHang > 100 || soGheMoiHang > 200) {
-            throw new IllegalArgumentException("Sơ đồ tối đa là 100 hàng × 200 ghế mỗi hàng.");
-        }
-        ghe = new TrangThaiGhe[soHang][soGheMoiHang];
-        for (int i = 0; i < soHang; i++) {
-            for (int j = 0; j < soGheMoiHang; j++) {
-                ghe[i][j] = TrangThaiGhe.TRONG;
+    public SoDoGhe(int soHang, int soCot) {
+        this.soHang = soHang;
+        this.soCot = soCot;
+        this.ghe = new TrangThaiGhe[soHang][soCot];
+        for (int r = 0; r < soHang; r++) {
+            for (int c = 0; c < soCot; c++) {
+                ghe[r][c] = TrangThaiGhe.TRONG;
             }
         }
     }
 
-    public int getSoHang() { return ghe.length; }
-    public int getSoGheMoiHang() { return ghe[0].length; }
-    public int getTongSoGhe() { return getSoHang() * getSoGheMoiHang(); }
-
-    public TrangThaiGhe getTrangThai(int hang, int cot) {
-        kiemTraToaDo(hang, cot);
-        return ghe[hang][cot];
+    public int getSoHang() {
+        return soHang;
     }
 
-    public void datTrangThai(int hang, int cot, TrangThaiGhe trangThai) {
-        kiemTraToaDo(hang, cot);
-        if (trangThai == null) {
-            throw new IllegalArgumentException("Trạng thái ghế không được null.");
-        }
-        ghe[hang][cot] = trangThai;
+    public int getSoCot() {
+        return soCot;
     }
 
-    public void datTrangThai(List<String> maGhe, TrangThaiGhe trangThai) {
-        List<int[]> toaDo = new ArrayList<>(maGhe.size());
-        for (String ma : maGhe) {
-            toaDo.add(toaDoGhe(ma));
-        }
-        for (int[] diem : toaDo) {
-            datTrangThai(diem[0], diem[1], trangThai);
-        }
+    public TrangThaiGhe getTrangThai(int r, int c) {
+        return ghe[r][c];
     }
 
-    public int demTrangThai(TrangThaiGhe trangThai) {
+    public void setTrangThai(int r, int c, TrangThaiGhe tt) {
+        ghe[r][c] = tt;
+    }
+
+    public static int[] giaiMaGhe(String maGhe) {
+        String s = maGhe.trim().toUpperCase();
+        int r = s.charAt(0) - 'A';
+        int c = Integer.parseInt(s.substring(1)) - 1;
+        return new int[]{r, c};
+    }
+
+    public static String taoMaGhe(int r, int c) {
+        char chu = (char) ('A' + r);
+        return "" + chu + (c + 1);
+    }
+
+    public int demGheDaDat() {
         int dem = 0;
-        for (TrangThaiGhe[] hang : ghe) {
-            for (TrangThaiGhe trangThaiGhe : hang) {
-                if (trangThaiGhe == trangThai) dem++;
+        for (int r = 0; r < soHang; r++) {
+            for (int c = 0; c < soCot; c++) {
+                if (ghe[r][c] == TrangThaiGhe.DA_DAT) {
+                    dem++;
+                }
             }
         }
         return dem;
     }
 
-    public List<String> layMaGhe(TrangThaiGhe trangThai) {
-        List<String> ketQua = new ArrayList<>();
-        for (int i = 0; i < ghe.length; i++) {
-            for (int j = 0; j < ghe[i].length; j++) {
-                if (ghe[i][j] == trangThai) ketQua.add(tenGhe(i, j));
+    public int demGheDangGiu(){
+        int dem = 0;
+        for (int r = 0; r < soHang; r++){
+            for (int c = 0; c < soCot; c++){
+                if (ghe[r][c] == TrangThaiGhe.DANG_GIU){
+                    dem++;
+                }
             }
         }
-        return ketQua;
+        return dem;
     }
 
-    /**
-     * Tìm k ghế TRỐNG liền nhau gần tâm phòng nhất bằng cửa sổ trượt.
-     * Thời gian O(m × n), bộ nhớ phụ O(1).
-     */
-    public Optional<CumGhe> timCumGheTrongGanTam(int k) {
-        if (k < 1 || k > getSoGheMoiHang()) {
-            throw new IllegalArgumentException("Số ghế cần tìm phải từ 1 đến " + getSoGheMoiHang() + ".");
+    public int demGheTrong() {
+        int dem = 0;
+        for (int r = 0; r < soHang; r++) {
+            for (int c = 0; c < soCot; c++) {
+                if (ghe[r][c] == TrangThaiGhe.TRONG) {
+                    dem++;
+                }
+            }
         }
+        return dem;
+    }
 
-        CumGhe totNhat = null;
-        long khoangCachNhoNhat = Long.MAX_VALUE;
-        int soCot = getSoGheMoiHang();
+    public int[] timCumGheLienNhau(int k) {
+        if (k <= 0 || k > soCot) {
+            return null;
+        }
+        double tamHang = (soHang - 1) / 2.0;
+        double tamCot = (soCot - 1) / 2.0;
 
-        for (int i = 0; i < ghe.length; i++) {
-            int soGheKhongTrong = 0;
-            for (int j = 0; j < k; j++) {
-                if (ghe[i][j] != TrangThaiGhe.TRONG) soGheKhongTrong++;
+        int bestR = -1;
+        int bestC = -1;
+        double bestDist = Double.MAX_VALUE;
+
+        for (int r = 0; r < soHang; r++) {
+            int demTrong = 0;
+
+            for (int c = 0; c < k; c++) {
+                if (ghe[r][c] == TrangThaiGhe.TRONG) {
+                    demTrong++;
+                }
+            }
+            if (demTrong == k) {
+                double tamCum = (k - 1) / 2.0;
+                double dist = (r - tamHang) * (r - tamHang) + (tamCum - tamCot) * (tamCum - tamCot);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestR = r;
+                    bestC = 0;
+                }
             }
 
-            for (int cotBatDau = 0; cotBatDau <= soCot - k; cotBatDau++) {
-                if (cotBatDau > 0) {
-                    if (ghe[i][cotBatDau - 1] != TrangThaiGhe.TRONG) soGheKhongTrong--;
-                    if (ghe[i][cotBatDau + k - 1] != TrangThaiGhe.TRONG) soGheKhongTrong++;
+            for (int c = 1; c <= soCot - k; c++) {
+                if (ghe[r][c - 1] == TrangThaiGhe.TRONG) {
+                    demTrong--;
                 }
-                if (soGheKhongTrong == 0) {
-                    long deltaHang = 2L * i - (getSoHang() - 1L);
-                    long deltaCot = 2L * cotBatDau + k - 1L - (soCot - 1L);
-                    long khoangCach = deltaHang * deltaHang + deltaCot * deltaCot;
-                    if (khoangCach < khoangCachNhoNhat) {
-                        khoangCachNhoNhat = khoangCach;
-                        totNhat = new CumGhe(i, cotBatDau, k);
+                if (ghe[r][c + k - 1] == TrangThaiGhe.TRONG) {
+                    demTrong++;
+                }
+                if (demTrong == k) {
+                    double tamCum = c + (k - 1) / 2.0;
+                    double dist = (r - tamHang) * (r - tamHang) + (tamCum - tamCot) * (tamCum - tamCot);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestR = r;
+                        bestC = c;
                     }
                 }
             }
         }
-        return Optional.ofNullable(totNhat);
-    }
 
-    public static String tenGhe(int hang, int cot) {
-        if (hang < 0 || cot < 0) throw new IllegalArgumentException("Tọa độ ghế không hợp lệ.");
-        return tenHang(hang) + String.format(java.util.Locale.ROOT, "%02d", cot + 1);
-    }
-
-    public static String tenHang(int chiSoHang) {
-        if (chiSoHang < 0) throw new IllegalArgumentException("Chỉ số hàng không hợp lệ.");
-        StringBuilder ten = new StringBuilder();
-        int n = chiSoHang;
-        do {
-            ten.append((char) ('A' + n % 26));
-            n = n / 26 - 1;
-        } while (n >= 0);
-        return ten.reverse().toString();
-    }
-
-    /** Chuyển mã dạng A01, AA12 thành cặp chỉ số hàng/cột. */
-    public int[] toaDoGhe(String maGhe) {
-        if (maGhe == null) throw new IllegalArgumentException("Mã ghế không được để trống.");
-        String ma = maGhe.trim().toUpperCase(java.util.Locale.ROOT);
-        int viTriChuoi = 0;
-        int hang = 0;
-        while (viTriChuoi < ma.length() && ma.charAt(viTriChuoi) >= 'A' && ma.charAt(viTriChuoi) <= 'Z') {
-            hang = hang * 26 + (ma.charAt(viTriChuoi) - 'A' + 1);
-            viTriChuoi++;
+        if (bestR == -1) {
+            return null;
         }
-        if (viTriChuoi == 0 || viTriChuoi == ma.length()) {
-            throw new IllegalArgumentException("Mã ghế không hợp lệ: " + maGhe);
-        }
-        int cot;
-        try {
-            cot = Integer.parseInt(ma.substring(viTriChuoi)) - 1;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Mã ghế không hợp lệ: " + maGhe);
-        }
-        int chiSoHang = hang - 1;
-        kiemTraToaDo(chiSoHang, cot);
-        return new int[]{chiSoHang, cot};
-    }
-
-    private void kiemTraToaDo(int hang, int cot) {
-        if (hang < 0 || hang >= ghe.length || cot < 0 || cot >= ghe[0].length) {
-            throw new IllegalArgumentException("Tọa độ ghế nằm ngoài sơ đồ.");
-        }
+        return new int[]{bestR, bestC};
     }
 }

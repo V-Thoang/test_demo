@@ -1,9 +1,7 @@
 package ngoaile;
 
-public class HetGheException extends RapPhimException {
-    private static final long serialVersionUID = 1L;
-
-    public HetGheException(String message) {
-        super(message);
+public class HetGheException extends RapPhimException{
+    public HetGheException(String msg){
+        super(msg);
     }
 }

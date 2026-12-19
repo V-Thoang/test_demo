@@ -1,49 +1,77 @@
 package mohinh;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Locale;
 
-public class Ve {
+public class Ve{
     private final String maVe;
     private final String maSuat;
     private final String tenKhach;
     private final String soDienThoai;
-    private final List<String> danhSachGhe;
+    private final String maGhe;
+    private final double giaVe;
     private final LocalDateTime thoiGianDat;
     private TrangThaiVe trangThai;
 
-    public Ve(String maVe, String maSuat, String tenKhach, String soDienThoai,
-              List<String> danhSachGhe, LocalDateTime thoiGianDat) {
-        this.maVe = batBuoc(maVe, "Mã vé").toUpperCase(java.util.Locale.ROOT);
-        this.maSuat = batBuoc(maSuat, "Mã suất").toUpperCase(java.util.Locale.ROOT);
-        this.tenKhach = batBuoc(tenKhach, "Tên khách hàng");
-        this.soDienThoai = soDienThoai == null ? "" : soDienThoai.trim();
-        if (danhSachGhe == null || danhSachGhe.isEmpty()) throw new IllegalArgumentException("Vé phải có ít nhất một ghế.");
-        this.danhSachGhe = List.copyOf(danhSachGhe);
-        this.thoiGianDat = java.util.Objects.requireNonNull(thoiGianDat, "Thời gian đặt không được null.");
-        this.trangThai = TrangThaiVe.DA_XAC_NHAN;
+    public Ve(String maVe, String maSuat, String tenKhach, String soDienThoai, String maGhe,
+              double giaVe, LocalDateTime thoiGianDat, TrangThaiVe trangThai){
+        this.maVe = maVe;
+        this.maSuat = maSuat;
+        this.tenKhach = tenKhach;
+        this.soDienThoai = soDienThoai;
+        this.maGhe = maGhe;
+        this.giaVe = giaVe;
+        this.thoiGianDat = thoiGianDat;
+        this.trangThai = trangThai;
     }
 
-    private static String batBuoc(String giaTri, String truong) {
-        if (giaTri == null || giaTri.isBlank()) throw new IllegalArgumentException(truong + " không được để trống.");
-        return giaTri.trim();
+    public String getMaVe(){
+
+        return maVe;
     }
 
-    public String getMaVe() { return maVe; }
-    public String getMaSuat() { return maSuat; }
-    public String getTenKhach() { return tenKhach; }
-    public String getSoDienThoai() { return soDienThoai; }
-    public List<String> getDanhSachGhe() { return danhSachGhe; }
-    public LocalDateTime getThoiGianDat() { return thoiGianDat; }
-    public TrangThaiVe getTrangThai() { return trangThai; }
-    public int getSoLuongGhe() { return danhSachGhe.size(); }
+    public String getMaSuat(){
+        return maSuat;
+    }
 
-    public void huy() { trangThai = TrangThaiVe.DA_HUY; }
+    public String getTenKhach(){
+
+        return tenKhach;
+    }
+
+    public String getSoDienThoai(){
+
+        return soDienThoai;
+    }
+
+    public String getMaGhe(){
+
+        return maGhe;
+    }
+
+    public double getGiaVe(){
+
+        return giaVe;
+    }
+
+    public LocalDateTime getThoiGianDat(){
+
+        return thoiGianDat;
+    }
+
+    public TrangThaiVe getTrangThai(){
+
+        return trangThai;
+    }
+
+    public void setTrangThai(TrangThaiVe trangThai){
+
+        this.trangThai = trangThai;
+    }
 
     @Override
-    public String toString() {
-        return "Mã vé: " + maVe + ", suất: " + maSuat + ", khách: " + tenKhach
-                + ", ghế: " + String.join(", ", danhSachGhe)
-                + ", đặt lúc: " + thoiGianDat.toString().replace('T', ' ');
+    public String toString(){
+        return String.format(Locale.US, "%s | Suat: %s | Ghe: %s | Khach: %s | Gia: %.0f | %s",
+                maVe, maSuat, maGhe, tenKhach, giaVe, trangThai);
     }
 }

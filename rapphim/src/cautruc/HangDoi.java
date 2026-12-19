@@ -1,77 +1,70 @@
 package cautruc;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
+public class HangDoi<T>{
+    private Object[] a;
+    private int head;
+    private int size;
 
-/** Hàng đợi FIFO tự cài đặt bằng danh sách liên kết đơn. */
-public class HangDoi<T> implements Iterable<T> {
-    private Node<T> dau;
-    private Node<T> cuoi;
-    private int kichThuoc;
-
-    /** Thêm cuối hàng; O(1). */
-    public void enqueue(T giaTri) {
-        if (giaTri == null) throw new IllegalArgumentException("Không thể thêm null vào hàng đợi.");
-        Node<T> moi = new Node<>(giaTri);
-        if (cuoi == null) dau = moi;
-        else cuoi.next = moi;
-        cuoi = moi;
-        kichThuoc++;
+    public HangDoi(){
+        this(8);
     }
 
-    /** Lấy và xóa phần tử đầu hàng; O(1). */
-    public T dequeue() {
-        if (dau == null) throw new NoSuchElementException("Hàng đợi đang rỗng.");
-        T giaTri = dau.value;
-        dau = dau.next;
-        if (dau == null) cuoi = null;
-        kichThuoc--;
-        return giaTri;
+    public HangDoi(int cap){
+        this.a = new Object[cap];
+        this.head = 0;
+        this.size = 0;
     }
 
-    /** Xem đầu hàng mà không xóa; O(1). */
-    public T peek() {
-        if (dau == null) throw new NoSuchElementException("Hàng đợi đang rỗng.");
-        return dau.value;
+    public void offer(T x){
+        if (size == a.length){
+            tangKichThuoc();
+        }
+        a[(head +size) % a.length] = x;
+        size++;
     }
 
-    public boolean isEmpty() { return dau == null; }
-    public int size() { return kichThuoc; }
-
-    public List<T> toList() {
-        List<T> ketQua = new ArrayList<>(kichThuoc);
-        for (T giaTri : this) ketQua.add(giaTri);
-        return ketQua;
+    @SuppressWarnings("unchecked")
+    public T poll() {
+        if (size == 0) {
+            return null;
+        }
+        T x = (T) a[head];
+        a[head] = null;
+        head = (head + 1) % a.length;
+        size--;
+        return x;
     }
 
-    public void clear() {
-        dau = null;
-        cuoi = null;
-        kichThuoc = 0;
+    @SuppressWarnings("unchecked")
+    public T peek(){
+        if(size == 0){
+            return null;
+        }
+        return (T) a[head];
     }
 
-    @Override
-    public Iterator<T> iterator() {
-        return new Iterator<>() {
-            private Node<T> hienTai = dau;
-
-            @Override public boolean hasNext() { return hienTai != null; }
-
-            @Override
-            public T next() {
-                if (hienTai == null) throw new NoSuchElementException();
-                T giaTri = hienTai.value;
-                hienTai = hienTai.next;
-                return giaTri;
-            }
-        };
+    @SuppressWarnings("unchecked")
+    public T getAt(int i){
+        if (i < 0 || i >= size){
+            return null;
+        }
+        return (T) a[(head + i) % a.length];
     }
 
-    private static final class Node<T> {
-        private final T value;
-        private Node<T> next;
-        private Node(T value) { this.value = value; }
+    public int size(){
+        return size;
+    }
+
+    public boolean isEmpty(){
+        return size == 0;
+    }
+
+    private void tangKichThuoc(){
+        Object[] b = new Object[a.length *2];
+        for (int i = 0; i < size; i++){
+            b[i] = a[(head + i) % a.length];
+        }
+        a = b;
+        head = 0;
     }
 }

@@ -1,24 +1,17 @@
 package mohinh;
 
-/** Trạng thái lưu cho từng ô trong mảng sơ đồ ghế. */
-public enum TrangThaiGhe {
-    TRONG("[ ]", "Ghế trống"),
-    DA_DAT("[X]", "Đã đặt"),
-    DANG_GIU("[G]", "Đang được giữ tạm");
+public enum TrangThaiGhe{
+    TRONG('.'),
+    DA_DAT('X'),
+    DANG_GIU('?');
 
-    private final String kyHieu;
-    private final String moTa;
+    private final char kyHieu;
 
-    TrangThaiGhe(String kyHieu, String moTa) {
+    TrangThaiGhe(char kyHieu){
         this.kyHieu = kyHieu;
-        this.moTa = moTa;
     }
 
-    public String getKyHieu() {
+    public char getKyHieu(){
         return kyHieu;
-    }
-
-    public String getMoTa() {
-        return moTa;
     }
 }
