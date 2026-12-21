@@ -13,10 +13,12 @@ public class Main {
     public static void main(String[] args) {
         Locale.setDefault(Locale.US);
         try {
-            BangBam<String, PhongChieu> bangPhong = DocDuLieu.docPhong("rapphim/dulieu/phong.csv");
-            BangBam<String, SuatChieu> bangSuat = DocDuLieu.docSuat("rapphim/dulieu/suat.csv", bangPhong);
-            BangBam<String, Ve> bangVe = DocDuLieu.docVe("rapphim/dulieu/ve.csv", bangSuat);
-            DocDuLieu.docHangCho("rapphim/dulieu/hangcho.csv", bangSuat);
+            String thuMuc = "film/rapphim/dulieu/";
+
+            BangBam<String, PhongChieu> bangPhong = DocDuLieu.docPhong(thuMuc + "phong.csv");
+            BangBam<String, SuatChieu> bangSuat = DocDuLieu.docSuat(thuMuc + "suat.csv", bangPhong);
+            BangBam<String, Ve> bangVe = DocDuLieu.docVe(thuMuc + "ve.csv", bangSuat);
+            DocDuLieu.docHangCho(thuMuc + "hangcho.csv", bangSuat);
 
             System.out.println("Nạp dữ liệu thành công! Phòng: " + bangPhong.size()
                     + " | Suất: " + bangSuat.size()

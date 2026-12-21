@@ -13,7 +13,7 @@ public class KiemThuSoDoGhe {
         kiemTraDatGiuHuyGhe();
         kiemTraCuaSoTruotGanTamNhat();
         kiemTraDoiChieuVetCanNhieuTruongHop();
-        System.out.println("PASS: Tat ca kiem thu SoDoGhe deu dat.");
+        System.out.println("PASS: Tat ca kiem thu SoDoGhe de    u dat.");
     }
 
     private static void kiemTraEnumVaNgoaiLe() {

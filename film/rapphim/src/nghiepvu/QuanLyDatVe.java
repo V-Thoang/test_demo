@@ -33,7 +33,7 @@ public class QuanLyDatVe{
         }
         SoDoGhe sd = sc.getSoDoGhe();
         StringBuilder sb = new StringBuilder();
-        sb.append("=== SƠ ĐỒ GHẾ ===").append(sc.getTenPhim()).append(" (").append(maSuat).append(") ===\n");
+        sb.append("=== SƠ ĐỒ GHẾ ===").append(" ").append(sc.getTenPhim()).append(" (").append(maSuat).append(") ===\n");
         sb.append("   ");
         for (int c = 0; c < sd.getSoCot(); c++){
             sb.append(String.format("%3d ", c + 1));
