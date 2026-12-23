@@ -46,6 +46,49 @@ public class QuanLyDatVe {
         return maSuat.trim().toUpperCase() + "|" + maGhe.trim().toUpperCase();
     }
 
+    // Quét và tự động hủy các vé DANG_GIU quá 5 phút của suất chiếu, đồng thời gọi hàng chờ theo ghế
+    private void quetGiuQuaHan(String maSuat) {
+        SuatChieu sc = bangSuat.get(maSuat);
+        if (sc == null) {
+            return;
+        }
+        String maSuatChuan = maSuat.trim().toUpperCase();
+        Object[] dsVe = bangVe.values();
+        LocalDateTime bayGio = LocalDateTime.now();
+
+        for (int i = 0; i < dsVe.length; i++) {
+            Ve ve = (Ve) dsVe[i];
+            if (ve == null) continue;
+            if (!ve.getMaSuat().equalsIgnoreCase(maSuatChuan)) continue;
+            if (ve.getTrangThai() != TrangThaiVe.DANG_GIU) continue;
+
+            long soPhut = Duration.between(ve.getThoiGianDat(), bayGio).toMinutes();
+            if (soPhut > 5) {
+                ve.setTrangThai(TrangThaiVe.DA_HUY);
+                int[] viTri = SoDoGhe.giaiMaGhe(ve.getMaGhe());
+                sc.getSoDoGhe().setTrangThai(viTri[0], viTri[1], TrangThaiGhe.TRONG);
+
+                String tb = xuLyHangChoChoGhe(sc, ve.getMaGhe());
+                if (tb != null) {
+                    System.out.println("[TỰ ĐỘNG HẾT HẠN 5 PHÚT] Vé " + ve.getMaVe() + " (ghế "
+                            + ve.getMaGhe() + ") đã bị hủy. " + tb);
+                }
+            }
+        }
+    }
+
+    // Dùng để nạp 6 khách hàng chờ mẫu vào đúng hàng chờ theo ghế mới
+    public void themVaoHangChoMau(String maSuat, String tenKhach, String sdt, String maGhe) {
+        String gheChuan = maGhe.trim().toUpperCase();
+        String key = taoKeyGhe(maSuat, gheChuan);
+        HangDoi<YeuCauChoGhe> hd = bangHangChoTheoGhe.get(key);
+        if (hd == null) {
+            hd = new HangDoi<>();
+            bangHangChoTheoGhe.put(key, hd);
+        }
+        hd.offer(new YeuCauChoGhe(maSuat.trim().toUpperCase(), tenKhach, sdt, gheChuan));
+    }
+
     private int demTongKhachChoTheoSuat(String maSuat) {
         int tong = 0;
         String tienTo = maSuat.trim().toUpperCase() + "|";
@@ -90,6 +133,7 @@ public class QuanLyDatVe {
 
     // In sơ đồ ghế một suất chiếu bằng StringBuilder
     public String laySoDoGheChuoi(String maSuat) {
+        quetGiuQuaHan(maSuat);
         SuatChieu sc = bangSuat.get(maSuat);
         if (sc == null) {
             return "Không tìm thấy suất chiếu: " + maSuat;
@@ -118,6 +162,7 @@ public class QuanLyDatVe {
 
     // Đề xuất k ghế trống liền nhau gần tâm phòng nhất (chưa đặt ngay)
     public String[] deXuatCumGhe(String maSuat, int k) {
+        quetGiuQuaHan(maSuat);
         SuatChieu sc = bangSuat.get(maSuat);
         if (sc == null) {
             throw new VeKhongHopLeException("Không tìm thấy suất chiếu: " + maSuat);
@@ -139,6 +184,7 @@ public class QuanLyDatVe {
 
     // Đặt 1 ghế (nếu đang giữ/đã đặt thì tự động đưa vào hàng chờ của ghế đó)
     public String datGheHoacCho(String maSuat, String tenKhach, String sdt, String maGhe) {
+        quetGiuQuaHan(maSuat);
         SuatChieu sc = bangSuat.get(maSuat);
         if (sc == null) {
             throw new VeKhongHopLeException("Không tìm thấy suất chiếu: " + maSuat);
@@ -204,6 +250,7 @@ public class QuanLyDatVe {
 
     // Giữ ghế tạm thời trong 5 phút
     public Ve giuGheTam(String maSuat, String tenKhach, String sdt, String maGhe) {
+        quetGiuQuaHan(maSuat);
         SuatChieu sc = bangSuat.get(maSuat);
         if (sc == null) {
             throw new VeKhongHopLeException("Không tìm thấy suất chiếu: " + maSuat);
@@ -264,6 +311,7 @@ public class QuanLyDatVe {
 
     // Thống kê tỉ lệ lấp đầy của 1 suất chiếu
     public String thongKeTiLeLapDay(String maSuat) {
+        quetGiuQuaHan(maSuat);
         SuatChieu sc = bangSuat.get(maSuat);
         if (sc == null) {
             return "Không tìm thấy suất chiếu: " + maSuat;
