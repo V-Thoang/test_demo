@@ -2,16 +2,15 @@ package nghiepvu;
 
 import cautruc.BangBam;
 import cautruc.HangDoi;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Locale;
 import mohinh.SoDoGhe;
 import mohinh.SuatChieu;
 import mohinh.TrangThaiGhe;
 import mohinh.TrangThaiVe;
 import mohinh.Ve;
 import ngoaile.VeKhongHopLeException;
-
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Locale;
 
 public class QuanLyDatVe {
     private final BangBam<String, SuatChieu> bangSuat;
@@ -63,7 +62,7 @@ public class QuanLyDatVe {
             if (ve.getTrangThai() != TrangThaiVe.DANG_GIU) continue;
 
             long soPhut = Duration.between(ve.getThoiGianDat(), bayGio).toMinutes();
-            if (soPhut > 5) {
+            if (soPhut >= 5) {
                 ve.setTrangThai(TrangThaiVe.DA_HUY);
                 int[] viTri = SoDoGhe.giaiMaGhe(ve.getMaGhe());
                 sc.getSoDoGhe().setTrangThai(viTri[0], viTri[1], TrangThaiGhe.TRONG);
